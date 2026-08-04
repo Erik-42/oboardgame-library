@@ -12,9 +12,8 @@ const LoginPage = () => {
     navigate(from, { replace: true });
   };
 
-  const handleError = (error) => {
+  const handleError = () => {
     // Les erreurs sont déjà gérées dans le composant Login
-    console.error('Erreur de connexion:', error);
   };
 
   return (

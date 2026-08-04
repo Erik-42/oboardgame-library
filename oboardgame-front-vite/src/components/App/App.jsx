@@ -1,42 +1,44 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ProgressSpinner } from 'primereact/progressspinner';
-import InstallPWA from '../InstallPWA/InstallPWA.jsx';
-import { checkAuth } from '../../actions/user_actions';
-import Error404 from '../Error404/Error404.jsx';
-import LoginPage from '../../pages/LoginPage/LoginPage';
-import Register from '../Register/Register.jsx';
-import Library from '../Library/Library.jsx';
-import Header from '../Header/Header.jsx';
-import Home from '../Home/Home.jsx';
-import BoardGames from '../BoardGames/BoardGames.jsx';
-import Search from '../Search/Search.jsx';
-import About from '../About/About.jsx';
-import ContactPage from '../../pages/ContactPage/ContactPage';
-import ForgotPassword from '../Login/ForgotPassword/ForgotPassword.jsx';
-import ResetPassword from '../Login/UpdatePassword/ResetPassword.jsx';
-import Settings from '../Settings/Settings.jsx';
-import RandomGame from '../RandomGame/RandomGame.jsx';
-import Loans from '../Loans/Loans.jsx';
-import BoardGameDetail from '../BoardGameDetail/BoardGameDetail.jsx';
 import { ConfirmDialog } from 'primereact/confirmdialog';
+import { checkAuth } from '../../actions/user_actions';
+import Header from '../Header/Header.jsx';
 import 'primereact/resources/themes/lara-dark-amber/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
 import './App.css';
 
+const Home = lazy(() => import('../Home/Home.jsx'));
+const BoardGames = lazy(() => import('../BoardGames/BoardGames.jsx'));
+const BoardGameDetail = lazy(() => import('../BoardGameDetail/BoardGameDetail.jsx'));
+const Search = lazy(() => import('../Search/Search.jsx'));
+const About = lazy(() => import('../About/About.jsx'));
+const LoginPage = lazy(() => import('../../pages/LoginPage/LoginPage'));
+const Register = lazy(() => import('../Register/Register.jsx'));
+const ContactPage = lazy(() => import('../../pages/ContactPage/ContactPage'));
+const ForgotPassword = lazy(() => import('../Login/ForgotPassword/ForgotPassword.jsx'));
+const ResetPassword = lazy(() => import('../Login/UpdatePassword/ResetPassword.jsx'));
+const RandomGame = lazy(() => import('../RandomGame/RandomGame.jsx'));
+const Settings = lazy(() => import('../Settings/Settings.jsx'));
+const Library = lazy(() => import('../Library/Library.jsx'));
+const Loans = lazy(() => import('../Loans/Loans.jsx'));
+const Error404 = lazy(() => import('../Error404/Error404.jsx'));
+
+const RouteFallback = () => (
+  <div className="app__loading" role="status" aria-live="polite">
+    <ProgressSpinner />
+  </div>
+);
+
 const PrivateRoute = ({ children }) => {
   const { logged, loading } = useSelector((state) => state.user);
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="app__loading">
-        <ProgressSpinner />
-      </div>
-    );
+    return <RouteFallback />;
   }
 
   if (!logged) {
@@ -48,68 +50,60 @@ const PrivateRoute = ({ children }) => {
 
 function App() {
   const dispatch = useDispatch();
-  const { loading } = useSelector((state) => state.user);
 
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
 
-  if (loading) {
-    return (
-      <div className="app__loading">
-        <ProgressSpinner />
-      </div>
-    );
-  }
-
   return (
     <div className="app">
-      <InstallPWA />
       <Header />
       <ConfirmDialog />
       <main className="app__main">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/boardgames" element={<BoardGames />} />
-          <Route path="/boardgames/bgg/:bggId" element={<BoardGameDetail />} />
-          <Route path="/boardgames/:id" element={<BoardGameDetail />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
-          <Route
-            path="/nouveau-mot-de-passe/:token"
-            element={<ResetPassword />}
-          />
-          <Route path="/random" element={<RandomGame />} />
-          <Route
-            path="/settings"
-            element={
-              <PrivateRoute>
-                <Settings />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/library"
-            element={
-              <PrivateRoute>
-                <Library />
-              </PrivateRoute>
-            }
-          />
-          <Route
-            path="/prets"
-            element={
-              <PrivateRoute>
-                <Loans />
-              </PrivateRoute>
-            }
-          />
-          <Route path="*" element={<Error404 />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/boardgames" element={<BoardGames />} />
+            <Route path="/boardgames/bgg/:bggId" element={<BoardGameDetail />} />
+            <Route path="/boardgames/:id" element={<BoardGameDetail />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+            <Route
+              path="/nouveau-mot-de-passe/:token"
+              element={<ResetPassword />}
+            />
+            <Route path="/random" element={<RandomGame />} />
+            <Route
+              path="/settings"
+              element={
+                <PrivateRoute>
+                  <Settings />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/library"
+              element={
+                <PrivateRoute>
+                  <Library />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/prets"
+              element={
+                <PrivateRoute>
+                  <Loans />
+                </PrivateRoute>
+              }
+            />
+            <Route path="*" element={<Error404 />} />
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );

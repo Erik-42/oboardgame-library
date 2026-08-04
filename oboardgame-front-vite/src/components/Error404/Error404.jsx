@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import logo from '../../assets/img/logos/logo-oboardgame.png';
+import logo from '../../assets/img/logos/logo-oboardgame-sm.png';
 import Error404Actions from './partials/Error404Actions.jsx';
 import './Error404.css';
 

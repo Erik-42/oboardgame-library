@@ -100,8 +100,13 @@ const BoardGameDetailNote = ({
             min={1}
             max={10}
             showButtons
+            buttonLayout="horizontal"
+            incrementButtonIcon="pi pi-plus"
+            decrementButtonIcon="pi pi-minus"
+            incrementButtonClassName="p-button-sm"
+            decrementButtonClassName="p-button-sm"
             disabled={saving}
-            className="w-full"
+            className="boardgame-detail-note__rating"
           />
         </div>
         <div className="boardgame-detail-note__field">
@@ -112,9 +117,8 @@ const BoardGameDetailNote = ({
             id="detail-comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            rows={4}
-            className="w-full"
-            autoResize
+            rows={6}
+            className="boardgame-detail-note__comment w-full"
             disabled={saving}
             placeholder="Vos impressions, tips de partie…"
           />

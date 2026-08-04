@@ -11,6 +11,21 @@
   gap: 0.25rem;
 }
 
+.library-dialog__notes {
+  align-items: start;
+}
+
+.library-dialog__rating.p-inputtext {
+  min-height: 2.35rem;
+  height: 2.35rem;
+  padding: 0.35rem 0.75rem;
+  line-height: 1.2;
+}
+
+.library-dialog__comment.p-inputtextarea {
+  min-height: 8rem;
+}
+
 .library-dialog .p-dropdown-panel,
 .library-dialog .p-multiselect-panel {
   z-index: 1300;

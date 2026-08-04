@@ -59,7 +59,7 @@ const boardgameController = {
         data: boardgames,
       });
     } catch (error) {
-      console.log(error);
+      console.error(error);
       return res.status(500).json({ message: "Echec", error: error.message });
     }
   },
@@ -222,7 +222,7 @@ const boardgameController = {
         data: newBoardgame,
       });
     } catch (error) {
-      console.log(error);
+      console.error(error);
       return res.status(500).json({ message: "Jeu non créé", error: error.message });
     }
   },
@@ -242,7 +242,7 @@ const boardgameController = {
         .status(201)
         .json({ message: "Mise à jour du jeu effectuée", boardgameToUpdate });
     } catch (error) {
-      console.log(error);
+      console.error(error);
       return res.status(401).json({ message: "Echec de la mise à jour" });
     }
   },

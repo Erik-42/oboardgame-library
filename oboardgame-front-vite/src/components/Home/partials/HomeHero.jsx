@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import logo from '../../../assets/img/logos/logo-oboardgame.png';
+import logoWebp from '../../../assets/img/logos/logo-oboardgame.webp';
+import logoPng from '../../../assets/img/logos/logo-oboardgame.png';
 import './HomeHero.css';
 
 const HomeHero = () => {
@@ -13,13 +14,18 @@ const HomeHero = () => {
       <div className="home-hero__glow" aria-hidden="true" />
 
       <div className="home-hero__content">
-        <img
-          className="home-hero__logo"
-          src={logo}
-          alt="O'Boardgame Library"
-          width={320}
-          height={320}
-        />
+        <picture>
+          <source srcSet={logoWebp} type="image/webp" />
+          <img
+            className="home-hero__logo"
+            src={logoPng}
+            alt="O'Boardgame Library"
+            width={280}
+            height={280}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
 
         <p id="home-hero-tagline" className="home-hero__tagline">
           Gérez votre collection, vos prêts et vos notations.

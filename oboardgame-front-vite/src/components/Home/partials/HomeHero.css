@@ -27,10 +27,10 @@
   height: min(70vw, 420px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 160, 23, 0.22) 0%, transparent 70%);
-  filter: blur(8px);
-  animation: home-hero-pulse 5s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(212, 160, 23, 0.18) 0%, transparent 70%);
   pointer-events: none;
+  will-change: opacity;
+  animation: home-hero-pulse 5s ease-in-out infinite;
 }
 
 .home-hero__content {
@@ -146,6 +146,15 @@
 
 @media (min-width: 768px) {
   .home-hero__logo {
-    width: 320px;
+    width: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero__glow,
+  .home-hero__logo,
+  .home-hero__tagline,
+  .home-hero__actions {
+    animation: none;
   }
 }

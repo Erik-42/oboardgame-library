@@ -49,7 +49,7 @@ Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (c
 - Sélection aléatoire
 - Contact et mot de passe oublié
 - Authentification JWT (cookie)
-- Support PWA (manifest + installation)
+- Manifest PWA (sans UI d’installation pour l’instant)
 
 ## Technologies utilisées
 

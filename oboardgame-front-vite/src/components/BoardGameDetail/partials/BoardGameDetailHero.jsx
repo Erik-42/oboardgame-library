@@ -16,7 +16,8 @@ const BoardGameDetailHero = ({
           <img
             className="boardgame-detail-hero__image"
             src={cover}
-            alt=""
+            alt={game.name || 'Jeu de société'}
+            decoding="async"
           />
         ) : (
           <span className="boardgame-detail-hero__placeholder" aria-hidden="true">

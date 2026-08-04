@@ -25,7 +25,7 @@ const BoardGameDetailActions = ({
           className="boardgame-detail-actions__bgg"
           href={bggUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
         >
           BoardGameGeek
           <i className="pi pi-external-link" aria-hidden="true" />

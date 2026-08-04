@@ -330,13 +330,8 @@ export const getRandomBoardgame = async (filters = {}) => {
   };
 };
 
-export const getNotes = () => apiClient.get('/notes');
-
 export const getNoteForGame = (boardgameId) =>
   apiClient.get(`/notes/${boardgameId}`);
 
 export const upsertNote = (boardgameId, { rating, comment }) =>
   apiClient.put(`/notes/${boardgameId}`, { rating, comment });
-
-export const deleteNote = (boardgameId) =>
-  apiClient.delete(`/notes/${boardgameId}`);

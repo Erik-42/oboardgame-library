@@ -420,3 +420,7 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Build / logs
+oboardgame-front-vite/dist/
+*.log

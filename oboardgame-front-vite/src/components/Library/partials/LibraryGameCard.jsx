@@ -35,8 +35,9 @@ const LibraryGameCard = ({
         <img
           className="library-game-card__image"
           src={image}
-          alt=""
+          alt={name}
           loading="lazy"
+          decoding="async"
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = getPlaceholderSvg('Image non disponible');

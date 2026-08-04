@@ -33,23 +33,6 @@ const userController = {
         }
     },
 
-    fetchUser: async (req, res) => {
-        try {
-            const id = parseInt(req.user.id, 10);
-            const user = await User.findByPk(id, { attributes: SAFE_USER_ATTRIBUTES });
-
-            if (!user) {
-                return res.status(401).json({ message: "Utilisateur non connu" });
-            }
-            return res.status(200).json({
-                message: `Utilisateur ${user.pseudo} en ligne`,
-                user: toSafeUser(user),
-            });
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: "Utilisateurs non trouvés", error: error.message });
-        }
-    },
 
     /** Session douce : 200 + user null si non connecté (évite un 401 au boot). */
     session: async (req, res) => {
@@ -133,7 +116,7 @@ const userController = {
                 user: toSafeUser(user),
             });
         } catch (error) {
-            console.log(error);
+            console.error(error);
             return res.status(401).json({ message: "Echec de l'inscription" });
         }
     },
@@ -192,7 +175,7 @@ const userController = {
             await user.update({ password: hashedPassword });
             return res.status(201).json({ message: "Mot de passe modifié ✔" });
         } catch (error) {
-            console.log(error);
+            console.error(error);
             res.status(401).json({ message: "Echec du changement de mot de passe" });
         }
     },
@@ -211,7 +194,7 @@ const userController = {
                 user: toSafeUser(userToDelete),
             });
         } catch (error) {
-            console.log(error);
+            console.error(error);
             res.status(401).json({ message: "Echec de la suppression du compte !"});
         }
     },
@@ -258,7 +241,7 @@ const userController = {
             await PasswordResetToken.destroy({ where: { token } });
             res.status(201).json({ message: `Ton mot de passe est bien modifié`});
         } catch (error) {
-            console.log(error);
+            console.error(error);
             res.status(401).json({
                 message:
                     "Une erreur s'est produite, réessai ultérieurement ou contacte l'administrateur",
@@ -276,7 +259,7 @@ const userController = {
             await userToValidate.update({check: true});
             return res.status(201).json({ message: "Compte validé !"});
         } catch (error) {
-            console.log(error);
+            console.error(error);
             return res.status(401).json({ message: "Erreur: Compte non validé."})
         }
     }

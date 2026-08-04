@@ -19,7 +19,6 @@ import { confirmDialog } from 'primereact/confirmdialog';
 import { MultiSelect } from 'primereact/multiselect';
 import { InputSwitch } from 'primereact/inputswitch';
 import { Slider } from 'primereact/slider';
-import { Divider } from 'primereact/divider';
 import { InputTextarea } from 'primereact/inputtextarea';
 import * as api from '../../services/api';
 import './Library.css';
@@ -561,7 +560,7 @@ const Library = () => {
       )}
 
       {editingGame && (
-        <div className="grid">
+        <div className="grid library-dialog__notes">
           <div className="col-12 md:col-4">
             <div className="field">
               <label htmlFor="rating">Note /10</label>
@@ -573,7 +572,7 @@ const Library = () => {
                 max={10}
                 value={gameForm.rating}
                 onChange={handleInputChange}
-                className="mb-3 w-full"
+                className="library-dialog__rating mb-3 w-full"
                 disabled={isSubmitting}
               />
             </div>
@@ -586,8 +585,8 @@ const Library = () => {
                 name="comment"
                 value={gameForm.comment}
                 onChange={handleInputChange}
-                rows={2}
-                className="mb-3 w-full"
+                rows={5}
+                className="library-dialog__comment mb-3 w-full"
                 disabled={isSubmitting}
               />
             </div>

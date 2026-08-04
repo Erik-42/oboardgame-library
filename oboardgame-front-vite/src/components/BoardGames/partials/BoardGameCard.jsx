@@ -54,8 +54,9 @@ const BoardGameCard = ({ game, onAdded }) => {
           <img
             className="boardgame-card__image"
             src={cover}
-            alt=""
+            alt={game.name || 'Jeu de société'}
             loading="lazy"
+            decoding="async"
           />
         </div>
       ) : null}
@@ -72,7 +73,7 @@ const BoardGameCard = ({ game, onAdded }) => {
             className="boardgame-card__bgg"
             href={game.bgg_url}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             Voir sur BoardGameGeek
           </a>

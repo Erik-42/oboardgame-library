@@ -35,8 +35,9 @@ const LoanCard = ({
           <img
             className="loan-card__image"
             src={cover}
-            alt=""
+            alt={game.name || 'Jeu emprunté'}
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <span className="loan-card__placeholder" aria-hidden="true">

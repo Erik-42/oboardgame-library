@@ -85,7 +85,7 @@ const BoardGames = () => {
           <a
             href="https://boardgamegeek.com/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             BoardGameGeek
           </a>

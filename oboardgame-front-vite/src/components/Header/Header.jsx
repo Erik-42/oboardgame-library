@@ -4,7 +4,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button } from 'primereact/button';
 import { Sidebar } from 'primereact/sidebar';
 import { logoutUser } from '../../actions/user_actions';
-import logo from '../../assets/img/logos/logo-oboardgame.png';
+import logoWebp from '../../assets/img/logos/logo-oboardgame-sm.webp';
+import logoPng from '../../assets/img/logos/logo-oboardgame-sm.png';
 import './Header.css';
 
 const Header = () => {
@@ -70,13 +71,17 @@ const Header = () => {
             aria-label="Ouvrir le menu"
           />
           <Link to="/" className="header__brand">
-            <img
-              className="header__brand-logo"
-              src={logo}
-              alt=""
-              width={40}
-              height={40}
-            />
+            <picture>
+              <source srcSet={logoWebp} type="image/webp" />
+              <img
+                className="header__brand-logo"
+                src={logoPng}
+                alt="O'Boardgame Library"
+                width={40}
+                height={40}
+                decoding="async"
+              />
+            </picture>
             <span className="header__brand-title">
               <span className="header__brand-mark">O'</span>
               Boardgame

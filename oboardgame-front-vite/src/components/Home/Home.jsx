@@ -5,7 +5,7 @@ import './Home.css';
 
 const pillars = [
   {
-    title: 'Collection',
+    title: 'Bibliothèque',
     description:
       'Centralisez vos jeux, suivez ce que vous possédez et organisez votre ludothèque.',
     linkTo: '/library',
