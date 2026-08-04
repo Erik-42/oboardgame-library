@@ -2,21 +2,25 @@ SET client_encoding = 'UTF8';
 
 BEGIN;
 
+DROP TABLE IF EXISTS "user_library";
 DROP TABLE IF EXISTS "user_boardgame";
+DROP TABLE IF EXISTS "passwordResetTokens";
 DROP TABLE IF EXISTS "user";
 DROP TABLE IF EXISTS "boardgame";
-DROP TYPE IF EXISTS "type";
+DROP TYPE IF EXISTS "game_type";
+DROP TYPE IF EXISTS "library_status";
 
 CREATE TABLE "user" (
     id SERIAL PRIMARY KEY NOT NULL,
     pseudo VARCHAR(50) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(100) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP
+    "check" BOOLEAN DEFAULT false,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE
 );
 
-CREATE TYPE type AS ENUM ('Dés', 'Cartes', 'Plateau');
+CREATE TYPE game_type AS ENUM ('Dés', 'Cartes', 'Plateau');
 
 CREATE TABLE "boardgame" (
     id SERIAL PRIMARY KEY NOT NULL,
@@ -25,22 +29,21 @@ CREATE TABLE "boardgame" (
     player_max INT NOT NULL,
     time INT NOT NULL,
     age INT NOT NULL,
-    type type NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMP
+    type game_type NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE
 );
 
-CREATE TABLE "user_boardgame" (
+CREATE TYPE library_status AS ENUM ('possédé', 'souhaité', 'emprunté', 'joué');
+
+CREATE TABLE "user_library" (
     id SERIAL PRIMARY KEY NOT NULL,
-    user_id INT NOT NULL,
-    boardgame_id INT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE,
-    FOREIGN KEY (boardgame_id) REFERENCES "boardgame"(id) ON DELETE CASCADE,
-    player_min INT NOT NULL,
-    player_max INT NOT NULL,
-    time INT NOT NULL,
-    age INT NOT NULL,
-    type_game type NOT NULL
+    user_id INT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+    boardgame_id INT NOT NULL REFERENCES "boardgame"(id) ON DELETE CASCADE,
+    status library_status NOT NULL DEFAULT 'possédé',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    UNIQUE(user_id, boardgame_id) -- Empêche d'ajouter le même jeu deux fois à la bibliothèque d'un utilisateur
 );
 
 CREATE TABLE "passwordResetTokens" (

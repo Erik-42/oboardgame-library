@@ -1,0 +1,41 @@
+.boardgame-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--color-surface, #1a1f29);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.boardgame-card__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.125rem;
+  color: var(--color-text, #f8fafc);
+}
+
+.boardgame-card__meta {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.boardgame-card__description {
+  margin: 0;
+  flex-grow: 1;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--color-text, #e2e8f0);
+}
+
+.boardgame-card__feedback {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.boardgame-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  gap: 0.5rem;
+}

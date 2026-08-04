@@ -1,38 +1,46 @@
 const express = require("express");
 const router = express.Router();
-const authController =require("../controllers/authController.js");
-const userController =require("../controllers/userController.js");
-const boardgameController =require("../controllers/boardgameController.js");
+const authController = require("../controllers/authController.js");
+const userController = require("../controllers/userController.js");
+const boardgameController = require("../controllers/boardgameController.js");
 const libraryController = require("../controllers/libraryController.js");
 const contactController = require("../controllers/contactController.js");
+const mockAuth = require("../middleware/mockAuth");
 
-//LOGIN
+// Mock auth uniquement si USE_MOCK_AUTH=true (jamais via NODE_ENV seul)
+const auth =
+  process.env.USE_MOCK_AUTH === "true"
+    ? mockAuth
+    : authController.authorize;
+
+// LOGIN / LOGOUT
 router.post("/login", authController.login);
-router.post("/logout", authController.authorize, authController.logout);
+router.post("/logout", authController.logout);
 
 // USER
-router.get("/users", userController.read);
-router.get("/user", authController.authorize, userController.fetchUser);
+router.get("/users", auth, userController.read);
+router.get("/user", auth, userController.fetchUser);
 router.post("/registerUser", userController.create);
-router.put("/updatePassword", authController.authorize, userController.updatePassword);
-router.delete("/deleteAccount", authController.authorize, userController.deleteAccount);
-router.put('/updatePassword/:token', userController.updatePasswordIfForgot);
-router.put('/validateAccount', authController.authorize, userController.validateAccount);
 
-//BOARDGAME
-router.get("/boardgame", authController.authorize, boardgameController.read);
-router.post("/boardgame/create", authController.authorize, boardgameController.create);
-router.put("/boardgame/update/:id", authController.authorize, boardgameController.update);
-router.delete("/boardgame/delete/:id", authController.authorize, boardgameController.delete);
+router.put("/updatePassword", auth, userController.updatePassword);
+router.delete("/deleteAccount", auth, userController.deleteAccount);
+router.put("/updatePassword/:token", userController.updatePasswordIfForgot);
+router.put("/validateAccount", auth, userController.validateAccount);
+
+// BOARDGAME (lecture publique pour catalogue / recherche)
+router.get("/boardgame", boardgameController.read);
+router.post("/boardgame/create", auth, boardgameController.create);
+router.put("/boardgame/update/:id", auth, boardgameController.update);
+router.delete("/boardgame/delete/:id", auth, boardgameController.delete);
 
 // LIBRARY
-router.get("/library", authController.authorize,libraryController.read);
-router.get("/library/random", authController.authorize, libraryController.findBoardgame);
-router.post("/library/addBoardgame", authController.authorize, libraryController.addBoardgame);
-router.put("/library/update/:id", authController.authorize, libraryController.update);
-router.delete("/library/delete/:id", authController.authorize, libraryController.delete);
+router.get("/library", auth, libraryController.getLibrary);
+router.post("/library", auth, libraryController.addGameToLibrary);
+router.put("/library/:library_entry_id", auth, libraryController.updateGameStatus);
+router.patch("/library/:library_entry_id", auth, libraryController.updateGameStatus);
+router.delete("/library/:library_entry_id", auth, libraryController.removeGameFromLibrary);
 
 // CONTACT
-router.post('/forgotPassword', contactController.forgotPassword);
+router.post("/forgotPassword", contactController.forgotPassword);
 
 module.exports = router;

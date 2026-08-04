@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "resetDB": "psql -U oboardgame -d oboardgame -f data/create_table.sql && psql -U oboardgame -d oboardgame -f data/seeding.sql",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "resetDB": "psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/create_table.sql && psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/seeding.sql",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch --runInBand",
+    "validate:phase1": "bash scripts/validate-phase1.sh"
   },
   "author": "",
   "license": "ISC",
@@ -27,6 +29,7 @@
     "uuid": "^10.0.0"
   },
   "devDependencies": {
+    "jest": "^29.7.0",
     "nodemon": "^3.1.7"
   },
   "browser": {

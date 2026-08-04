@@ -44,13 +44,13 @@ const Home = () => {
           />
         ))}
       </div>
-      <style jsx>{`
+      <style jsx="true">{`
         .home-page {
           display: flex;
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          height: 100%; // Prend 100% de la hauteur du parent (.app-main)
+          height: 100%; /* Prend 100% de la hauteur du parent (.app-main) */
         }
         .grid {
           width: 100%;

@@ -1,14 +1,16 @@
 const User = require("../models/userModel.js");
-// const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 require("dotenv").config();
 const sanitizeHtml = require("sanitize-html");
 const PasswordResetToken = require("../models/passwordResetToken.js");
+const { toSafeUser } = require("../utils/safeUser");
 
 const defaultOptionsSanitize = {
     allowedTags: [],
     allowedAttributes: {},
 };
+
+const SAFE_USER_ATTRIBUTES = ["id", "email", "pseudo", "check", "created_at", "updated_at"];
 
 const userController = {
     passwordRegex: /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/,
@@ -16,52 +18,58 @@ const userController = {
 
     read: async (req, res) => {
         try {
-            const users = await User.findAll();
+            const users = await User.findAll({ attributes: SAFE_USER_ATTRIBUTES });
 
-            if(!users) {
-                return res.status(401).json({message: "Pas d'utilisateurs d'enregistrés"});
+            if (!users || users.length === 0) {
+                return res.status(404).json({ message: "Pas d'utilisateurs d'enregistrés" });
             }
-            return res.status(200).json({message: "liste des utilisateurs", users});
+            return res.status(200).json({
+                message: "liste des utilisateurs",
+                users: users.map(toSafeUser),
+            });
         } catch (error) {
-            return res.status(401).json({message: "Utilisateurs non trouvés", error});
+            return res.status(500).json({ message: "Utilisateurs non trouvés", error: error.message });
         }
     },
 
     fetchUser: async (req, res) => {
         try {
             const id = parseInt(req.user.id, 10);
-            const user = await User.findByPk(id);
+            const user = await User.findByPk(id, { attributes: SAFE_USER_ATTRIBUTES });
 
-            if(!user) {
-                return res.status(401).json({message: "Utilisater non connu"});
+            if (!user) {
+                return res.status(401).json({ message: "Utilisateur non connu" });
             }
-            return res.status(200).json({message: `Utilisateur ${user.dataValues.pseudo} en ligne`, user});
+            return res.status(200).json({
+                message: `Utilisateur ${user.pseudo} en ligne`,
+                user: toSafeUser(user),
+            });
         } catch (error) {
             console.log(error);
-            
-            return res.status(401).json({message: "Utilisateurs non trouvés", error});
+            return res.status(500).json({ message: "Utilisateurs non trouvés", error: error.message });
         }
     },
 
     create: async (req, res) => {
-        const { email, pseudo, password, passwordRepeat } = req.body;
-        const currentEmail = sanitizeHtml(email.toLowerCase(), defaultOptionsSanitize);
-        const currentPseudo = sanitizeHtml(pseudo, defaultOptionsSanitize);
-        const currentPassword = sanitizeHtml(password, defaultOptionsSanitize);
-        const currentPasswordRepeat = sanitizeHtml(passwordRepeat, defaultOptionsSanitize);
-        
+        const { email, pseudo, password, passwordRepeat, confirmPassword } = req.body;
+        const repeat = passwordRepeat ?? confirmPassword;
+        const currentEmail = sanitizeHtml((email || "").toLowerCase(), defaultOptionsSanitize);
+        const currentPseudo = sanitizeHtml(pseudo || "", defaultOptionsSanitize);
+        const currentPassword = sanitizeHtml(password || "", defaultOptionsSanitize);
+        const currentPasswordRepeat = sanitizeHtml(repeat || "", defaultOptionsSanitize);
+
         try {
-            const email = await User.findOne({ where: { email: currentEmail }});
-            if(email) {
+            const existingEmail = await User.findOne({ where: { email: currentEmail } });
+            if (existingEmail) {
                 return res.status(401).json({ message: "Cette adresse mail est déjà prise" });
             }
-            if(!currentEmail) {
+            if (!currentEmail) {
                 return res.status(401).json({ message: "L'email est obligatoire" });
             }
-            if(!currentPseudo) {
+            if (!currentPseudo) {
                 return res.status(401).json({ message: "Le pseudo est obligatoire" });
             }
-            if(!currentPassword) {
+            if (!currentPassword) {
                 return res.status(401).json({ message: "Le mot de passe est obligatoire" });
             }
             if (currentPseudo.length < 3) {
@@ -74,12 +82,19 @@ const userController = {
                 return res.status(401).json({ message: "Ton mot de passe doit comporter minimum 8 caractères dont une minuscule, une majuscule et un chiffre." });
             }
             if (currentPassword !== currentPasswordRepeat) {
-                return res.status(401).json({ message: "Les mots de passe de correspondent pas." });
+                return res.status(401).json({ message: "Les mots de passe ne correspondent pas." });
             }
             const hashedPassword = await bcrypt.hash(currentPassword, 10);
-            const user = await User.create({ email: currentEmail, pseudo: currentPseudo, password: hashedPassword });
-            return res.status(201).json({ message: "Inscription réussie ! Tu peux maintenant aller te connecter 😉", user: user });
-        } catch(error) {
+            const user = await User.create({
+                email: currentEmail,
+                pseudo: currentPseudo,
+                password: hashedPassword,
+            });
+            return res.status(201).json({
+                message: "Inscription réussie ! Tu peux maintenant aller te connecter 😉",
+                user: toSafeUser(user),
+            });
+        } catch (error) {
             console.log(error);
             return res.status(401).json({ message: "Echec de l'inscription" });
         }
@@ -152,10 +167,10 @@ const userController = {
             if (!userToDelete) {
                 return res.status(404).json("Utilisateur non trouvé");
             }
-            await userToDelete.destroy({ where: { user_id: userToDelete } });
+            await userToDelete.destroy();
             res.status(201).json({
                 message: "Compte supprimé ✔",
-                user: userToDelete,
+                user: toSafeUser(userToDelete),
             });
         } catch (error) {
             console.log(error);

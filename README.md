@@ -8,7 +8,7 @@
   <h1>O'Boardgame Library</h1>
   <h4>Version 1.0.0</h4>
   <a href="https://github.com/Erik-42">
-    <img src="./oboardgame-front-vite/assets/img/logos/product/EPS.jpeg" alt="Logo Files-Project-Generation" width="150" height="150">
+    <img src="oboardgame-front-vite/assets/img/logos/logo-oboardgame.png" alt="Logo Files-Project-Generation" width="150" height="150">
   </a>
 </div>
 
@@ -29,83 +29,135 @@ Project: [![wakatime](https://wakatime.com/badge/user/f84d00d8-fee3-4ca3-803d-3d
 
 </div>
 
-Application web de gestion de collection de jeux de société développée avec React, Redux et Vite.
+Application web de gestion de collection de jeux de société. Le dépôt contient un frontend React (Vite), une API REST Express, et un ancien frontend CRA conservé à titre legacy.
+
+| Dossier | Rôle |
+| --- | --- |
+| `oboardgame-front-vite` | Frontend actif (React, Redux Toolkit, Vite, PrimeReact) |
+| `oboardgame-back-main` | API Express + Sequelize + PostgreSQL |
+| `oboardgame-front-main` | Ancien frontend CRA / Ionic (non maintenu) |
+
+En développement, l’authentification et une partie des appels API sont mockés côté front et back pour faciliter le prototypage UI. Le front écoute sur le port **3001**, l’API sur le port **8081**.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Fonctionnalités
 
-- Gestion complète de votre collection de jeux de société
-- Suivi des prêts de jeux
-- Système de notation et de commentaires
-- Interface utilisateur moderne et réactive
-- Installation en tant qu'application PWA (Progressive Web App)
-- Authentification des utilisateurs
+- Bibliothèque personnelle de jeux (ajout, statut, suppression)
+- Catalogue de jeux de société
+- Interface React avec Redux et React Router
+- Support PWA (manifest + composant d’installation)
+- Authentification utilisateur (JWT prévu ; mocké en mode développement)
+- Pages annexes : recherche, à propos, contact
+
+Fonctionnalités prévues / partielles : suivi des prêts, notation et commentaires, auth JWT de bout en bout.
 
 ## Technologies utilisées
 
-- **Frontend**:
-
+- **Frontend** (`oboardgame-front-vite`) :
   - React 18
-  - Redux pour la gestion d'état
-  - React Router pour la navigation
-  - Vite comme bundler et outil de développement
-  - SASS pour les styles
+  - Redux Toolkit
+  - React Router 6
+  - Vite 7
+  - Axios
+  - PrimeReact / PrimeFlex
+  - SASS
 
-- **Backend**:
-  - API REST
-  - Authentification JWT
+- **Backend** (`oboardgame-back-main`) :
+  - Node.js / Express
+  - Sequelize + PostgreSQL (`pg`)
+  - JWT, bcrypt, cookie-parser, CORS
+  - Nodemailer (mot de passe oublié)
 
 ## Installation
 
 ### Prérequis
 
-- Node.js (version 16 ou supérieure)
-- npm ou yarn
+- **Node.js 20.19+** ou **22.12+** (requis par Vite 7 ; Node 18 ne démarre pas le front)
+- npm
+- PostgreSQL (le script `resetDB` cible par défaut `localhost:5433`)
 
-### Instructions d'installation
+### 1. Cloner le dépôt
 
-1. Cloner le dépôt :
+```bash
+git clone https://github.com/Erik-42/oboardgame-library.git
+cd oboardgame-library
+```
 
-   ```bash
-   git clone https://github.com/your-username/oboardgame-library.git
-   cd oboardgame-library
-   ```
+### 2. Base de données (backend)
 
-2. Installer les dépendances du frontend :
+Créer l’utilisateur et la base PostgreSQL :
 
-   ```bash
-   cd oboardgame-front-vite
-   npm install
-   ```
+```sql
+CREATE USER oboardgame WITH PASSWORD 'oboardgame';
+CREATE DATABASE oboardgame WITH OWNER oboardgame;
+```
 
-3. Configurer les variables d'environnement :
+Puis :
 
-   ```bash
-   cp .env.example .env
-   # Modifier les variables selon votre configuration
-   ```
+```bash
+cd oboardgame-back-main
+cp .env.example .env
+# Renseigner PORT, PGPORT, PGDATABASE, PGUSER, PGPASSWORD, JWT_SECRET, NODE_ENV
+npm install
+npm run resetDB
+npm run dev
+```
 
-4. Lancer l'application en mode développement :
-   ```bash
-   npm run dev
-   ```
+L’API démarre sur [http://localhost:8081](http://localhost:8081) (préfixe `/api`).
+
+### 3. Frontend
+
+Dans un second terminal :
+
+```bash
+cd oboardgame-front-vite
+npm install
+npm run dev
+```
+
+L’app est disponible sur [http://localhost:3001](http://localhost:3001).  
+Le proxy Vite redirige `/api` vers `http://localhost:8081`.
+
+> Astuce : si `node -v` affiche encore Node 18, utiliser nvm (`nvm use 20`) avant `npm run dev`.
 
 ## Déploiement
 
-Pour construire la version de production :
+Build de production du frontend :
 
 ```bash
+cd oboardgame-front-vite
 npm run build
+npm run preview   # optionnel, pour prévisualiser le build
 ```
+
+Le backend se lance avec `node index.js` (ou un process manager) après configuration du `.env` et de PostgreSQL.
 
 ## Tests
 
-Pour lancer les tests :
+Backend (Jest) :
 
 ```bash
+cd oboardgame-back-main
 npm test
 ```
+
+Frontend (Vitest) :
+
+```bash
+cd oboardgame-front-vite
+npm test
+```
+
+Validation smoke phase 1 (API réelle, serveur back démarré) :
+
+```bash
+cd oboardgame-back-main
+npm run validate:phase1
+```
+
+Mode watch : `npm run test:watch` dans chaque dossier.  
+Les tests couvrent d’abord la logique pure (auth JWT, mapping library/boardgame, reducer user) et s’enrichissent au fil des features.
 
 ## Contribution
 

@@ -3,7 +3,7 @@ import { Card } from 'primereact/card';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-const WelcomeCard = ({ className }) => {
+const WelcomeCard = ({ className = '' }) => {
   const navigate = useNavigate();
 
   return (
@@ -35,10 +35,6 @@ const WelcomeCard = ({ className }) => {
 
 WelcomeCard.propTypes = {
   className: PropTypes.string,
-};
-
-WelcomeCard.defaultProps = {
-  className: '',
 };
 
 export default WelcomeCard;

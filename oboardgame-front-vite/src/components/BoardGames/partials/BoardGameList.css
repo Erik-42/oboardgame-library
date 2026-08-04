@@ -1,0 +1,15 @@
+.boardgame-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.boardgame-list__item {
+  min-width: 0;
+}
+
+.boardgame-list__empty {
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--color-text-muted, #94a3b8);
+}

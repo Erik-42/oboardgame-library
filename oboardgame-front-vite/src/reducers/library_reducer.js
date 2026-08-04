@@ -1,122 +1,107 @@
+import { createReducer } from '@reduxjs/toolkit';
 import {
-  ADD_BOARDGAME_SUCCESS,
-  ADD_ERROR_MESSAGE,
-  ERASE_BOARDGAME_LINE,
-  ERASE_BOARDGAME_SELECTED,
-  ERASE_ERROR_MESSAGE,
-  ERASE_SUCCESS_MESSAGE,
-  SAVE_BOARDGAME_NAME,
-  SAVE_DATA,
-  SAVE_DATA_AFTER_UPDATE,
-  SAVE_MESSAGE,
-  SELECT_RANDOM_BOARDGAME,
-  UPDATE_LIBRARY_LINE,
-  FETCH_LIBRARY_REQUEST,
-  FETCH_LIBRARY_SUCCESS,
-  FETCH_LIBRARY_FAILURE
-} from "../actions/library_actions";
+    fetchLibrary,
+    addGameToLibrary,
+    updateGameInLibrary,
+    removeGameFromLibrary
+} from '../actions/library_actions';
 
-// État initial
 const initialState = {
-  library: [],
-  loading: false,
-  error: null,
-  successMessage: '',
-  errorMessage: '',
-  selectedBoardgame: null
+    games: [],
+    loading: false,
+    error: null,
 };
 
-// Reducer
-export default function libraryReducer(state = initialState, action) {
-  switch (action.type) {
-    case FETCH_LIBRARY_REQUEST:
-      return {
-        ...state,
-        loading: true,
-        error: null
-      };
-      
-    case FETCH_LIBRARY_SUCCESS:
-      return {
-        ...state,
-        loading: false,
-        library: action.payload,
-        error: null
-      };
-      
-    case FETCH_LIBRARY_FAILURE:
-      return {
-        ...state,
-        loading: false,
-        library: [],
-        error: action.payload
-      };
-      
-    case ADD_BOARDGAME_SUCCESS:
-      return {
-        ...state,
-        library: [...state.library, action.payload],
-        successMessage: 'Jeu ajouté avec succès',
-        errorMessage: ''
-      };
-      
-    case UPDATE_LIBRARY_LINE:
-      return {
-        ...state,
-        library: state.library.map(item => 
-          item.id === action.payload.id ? action.payload : item
-        ),
-        successMessage: 'Jeu mis à jour avec succès',
-        errorMessage: ''
-      };
-      
-    case ERASE_BOARDGAME_LINE:
-      return {
-        ...state,
-        library: state.library.filter(item => item.id !== action.payload),
-        successMessage: 'Jeu supprimé avec succès',
-        errorMessage: ''
-      };
-      
-    case SELECT_RANDOM_BOARDGAME:
-      return {
-        ...state,
-        selectedBoardgame: action.payload
-      };
-      
-    case SAVE_MESSAGE:
-      return {
-        ...state,
-        successMessage: action.payload,
-        errorMessage: ''
-      };
-      
-    case ADD_ERROR_MESSAGE:
-      return {
-        ...state,
-        errorMessage: action.payload,
-        successMessage: ''
-      };
-      
-    case ERASE_SUCCESS_MESSAGE:
-      return {
-        ...state,
-        successMessage: ''
-      };
-      
-    case ERASE_ERROR_MESSAGE:
-      return {
-        ...state,
-        errorMessage: ''
-      };
-      
-    case ERASE_BOARDGAME_SELECTED:
-      return {
-        ...state,
-        selectedBoardgame: null
-      };
-      
-    default:
-      return state;
-  }
-}
+const libraryReducer = createReducer(initialState, (builder) => {
+    console.log('Initialisation du réducteur de bibliothèque');
+    builder
+        // Gérer les cas spécifiques d'abord
+        .addCase(fetchLibrary.fulfilled, (state, action) => {
+            state.loading = false;
+            try {
+                // La réponse contient directement les données dans action.payload.data
+                const gamesData = action.payload?.data || [];
+                state.games = Array.isArray(gamesData) ? gamesData : [];
+                console.log('Library updated with', state.games.length, 'games');
+            } catch (error) {
+                console.error('Erreur dans fetchLibrary.fulfilled:', error);
+                state.games = [];
+                state.error = 'Erreur lors du chargement de la bibliothèque';
+            }
+        })
+        .addCase(addGameToLibrary.fulfilled, (state, action) => {
+            state.loading = false;
+            try {
+                const newGame = action.payload?.data;
+                if (newGame) {
+                    state.games.push(newGame);
+                    console.log('Game added to library:', newGame);
+                } else {
+                    console.warn('addGameToLibrary.fulfilled: jeu non trouvé dans la réponse', action);
+                }
+            } catch (error) {
+                console.error('Erreur dans addGameToLibrary.fulfilled:', error);
+                state.error = 'Erreur lors de l\'ajout du jeu à la bibliothèque';
+            }
+        })
+        .addCase(updateGameInLibrary.fulfilled, (state, action) => {
+            state.loading = false;
+            try {
+                const updatedGame = action.payload?.data;
+                if (updatedGame) {
+                    const index = state.games.findIndex(game => game.id === updatedGame.id);
+                    if (index !== -1) {
+                        state.games[index] = updatedGame;
+                        console.log('Game updated in library:', updatedGame);
+                    }
+                } else {
+                    console.warn('updateGameInLibrary.fulfilled: jeu non trouvé dans la réponse', action);
+                }
+            } catch (error) {
+                console.error('Erreur dans updateGameInLibrary.fulfilled:', error);
+                state.error = 'Erreur lors de la mise à jour du jeu';
+            }
+        })
+        .addCase(removeGameFromLibrary.fulfilled, (state, action) => {
+            state.loading = false;
+            try {
+                const gameId = action.payload?.id;
+                if (gameId) {
+                    state.games = state.games.filter(game => game.id !== gameId);
+                    console.log('Game removed from library, ID:', gameId);
+                } else {
+                    console.warn('removeGameFromLibrary.fulfilled: ID de jeu manquant', action);
+                }
+            } catch (error) {
+                console.error('Erreur dans removeGameFromLibrary.fulfilled:', error);
+                state.error = 'Erreur lors de la suppression du jeu';
+            }
+        })
+
+        // Gérer les cas génériques ensuite
+        .addMatcher(
+            (action) => action.type.startsWith('library/') && action.type.endsWith('/pending'),
+            (state) => {
+                state.loading = true;
+                state.error = null;
+            }
+        )
+        .addMatcher(
+            (action) => action.type.startsWith('library/') && action.type.endsWith('/rejected'),
+            (state, action) => {
+                state.loading = false;
+                // Gérer à la fois les erreurs Redux Toolkit et les erreurs personnalisées
+                state.error = action.error?.message || 
+                             action.payload?.message || 
+                             action.error || 
+                             'Une erreur est survenue lors de l\'opération.';
+                console.error('Erreur dans le réducteur:', action);
+            }
+        )
+        // Gestion des actions inconnues
+        .addDefaultCase((state, action) => {
+            console.log('Action non gérée par le réducteur:', action);
+        });
+});
+
+export default libraryReducer;

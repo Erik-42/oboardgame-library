@@ -6,14 +6,14 @@ import { Button } from 'primereact/button';
 import PropTypes from 'prop-types';
 
 const LoginFormCard = ({ 
-  className, 
+  className = '', 
   email, 
   setEmail, 
   password, 
   setPassword, 
   handleSubmit, 
   loading, 
-  localError 
+  localError = null 
 }) => {
   return (
     <Card 
@@ -85,9 +85,5 @@ LoginFormCard.propTypes = {
   localError: PropTypes.string,
 };
 
-LoginFormCard.defaultProps = {
-  className: '',
-  localError: null,
-};
 
 export default LoginFormCard;

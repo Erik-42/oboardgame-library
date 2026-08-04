@@ -1,17 +1,18 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import BoardGameCard from './BoardGameCard';
+import './BoardGameList.css';
 
-const BoardGameList = ({ games }) => {
+const BoardGameList = ({ games, onAdded }) => {
   if (!games || games.length === 0) {
-    return <p>Aucun jeu à afficher.</p>;
+    return <p className="boardgame-list__empty">Aucun jeu à afficher.</p>;
   }
 
   return (
-    <div className="grid">
-      {games.map(game => (
-        <div key={game.id} className="col-12 md:col-6 lg:col-4">
-          <BoardGameCard game={game} />
+    <div className="boardgame-list">
+      {games.map((game) => (
+        <div key={game.id} className="boardgame-list__item">
+          <BoardGameCard game={game} onAdded={onAdded} />
         </div>
       ))}
     </div>
@@ -19,11 +20,13 @@ const BoardGameList = ({ games }) => {
 };
 
 BoardGameList.propTypes = {
-  games: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.number.isRequired,
-    name: PropTypes.string.isRequired,
-    // Ajoutez d'autres proptypes pour les jeux ici
-  })).isRequired,
+  games: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number.isRequired,
+      name: PropTypes.string.isRequired,
+    })
+  ).isRequired,
+  onAdded: PropTypes.func,
 };
 
 export default BoardGameList;

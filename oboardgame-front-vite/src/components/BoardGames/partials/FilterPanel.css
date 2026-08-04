@@ -1,0 +1,27 @@
+.filter-panel {
+  padding: 1.25rem;
+  background: var(--color-surface, #1a1f29);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.filter-panel__title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  color: var(--color-text, #f8fafc);
+}
+
+.filter-panel__field {
+  margin-bottom: 1rem;
+}
+
+.filter-panel__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.filter-panel__dropdown {
+  width: 100%;
+}

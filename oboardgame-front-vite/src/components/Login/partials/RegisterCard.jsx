@@ -4,7 +4,7 @@ import { Button } from 'primereact/button';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 
-const RegisterCard = ({ className }) => {
+const RegisterCard = ({ className = '' }) => {
   const navigate = useNavigate();
 
   return (
@@ -35,8 +35,5 @@ RegisterCard.propTypes = {
   className: PropTypes.string,
 };
 
-RegisterCard.defaultProps = {
-  className: '',
-};
 
 export default RegisterCard;
