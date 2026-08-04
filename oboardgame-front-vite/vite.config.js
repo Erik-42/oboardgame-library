@@ -11,22 +11,36 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
-          if (id.includes("primereact") || id.includes("primeicons") || id.includes("primeflex")) {
-            return "vendor-prime";
-          }
+
+          // Ne pas découper l'écosystème React : un split trop agressif
+          // casse prop-types (Cannot set properties of undefined 'Children').
           if (
-            id.includes("/react/") ||
-            id.includes("/react-dom/") ||
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/scheduler/") ||
+            id.includes("node_modules/prop-types/") ||
+            id.includes("node_modules/react-is/") ||
+            id.includes("node_modules/use-sync-external-store/") ||
             id.includes("react-router") ||
             id.includes("react-redux") ||
             id.includes("@reduxjs")
           ) {
             return "vendor-react";
           }
+
+          if (
+            id.includes("primereact") ||
+            id.includes("primeicons") ||
+            id.includes("primeflex")
+          ) {
+            return "vendor-prime";
+          }
+
           if (id.includes("axios")) {
             return "vendor-axios";
           }
-          return "vendor";
+
+          return undefined;
         },
       },
     },
