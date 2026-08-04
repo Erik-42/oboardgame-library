@@ -1,0 +1,97 @@
+.contact-page {
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.contact-page__panel {
+  padding: var(--spacing-xl) var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.contact-page__panel--success {
+  text-align: center;
+}
+
+.contact-page__intro {
+  text-align: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.contact-page__intro-icon,
+.contact-page__success-icon {
+  display: block;
+  margin: 0 auto var(--spacing-md);
+  font-size: 2.5rem;
+  color: var(--color-primary);
+}
+
+.contact-page__title {
+  margin: 0 0 var(--spacing-sm);
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.contact-page__lead {
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.contact-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.contact-page__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.contact-page__label {
+  font-family: var(--font-family-secondary);
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.contact-page__error {
+  color: var(--color-error);
+}
+
+.contact-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.contact-page__actions .p-button .p-button-label {
+  white-space: nowrap;
+}
+
+.contact-page__meta {
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.contact-page__meta-link {
+  color: var(--color-primary);
+  font-family: var(--font-family-secondary);
+  letter-spacing: 0.04em;
+}

@@ -2,9 +2,12 @@
   width: 100%;
   position: fixed;
   top: 0;
-  z-index: 5;
-  background-color: var(--color-surface, #1a1f29);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  left: 0;
+  z-index: var(--zindex-fixed, 1030);
+  background-color: rgba(10, 22, 40, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 rgba(212, 160, 23, 0.08);
 }
 
 .header__bar {
@@ -18,27 +21,59 @@
 .header__brand-group {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
   text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.header__brand:hover {
+  text-decoration: none;
+}
+
+.header__brand-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(245, 240, 230, 0.2);
 }
 
 .header__brand-title {
   margin: 0;
-  font-size: 1.75rem;
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1rem, 3vw, 1.35rem);
   font-weight: 700;
-  color: var(--color-primary, #38bdf8);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header__brand-mark {
+  color: var(--color-primary);
 }
 
 .header__actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .header__greeting {
   margin-right: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .header__sidebar-body {
@@ -49,8 +84,11 @@
 
 .header__sidebar-title {
   margin: 0 0 1rem;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
 }
 
 .header__nav {
@@ -61,6 +99,20 @@
 .header__nav-item {
   justify-content: flex-start !important;
   margin-bottom: 0.5rem;
+  width: 100%;
+}
+
+.header__nav-item .p-button-label {
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+.header__actions .p-button {
+  white-space: nowrap;
+}
+
+.header__actions .p-button .p-button-label {
+  white-space: nowrap;
 }
 
 .header__sidebar-footer {
@@ -69,4 +121,5 @@
 
 .header__sidebar-user {
   margin-bottom: 0.75rem;
+  color: var(--color-text-secondary);
 }

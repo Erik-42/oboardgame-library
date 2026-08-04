@@ -5,6 +5,7 @@ import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
 import PropTypes from 'prop-types';
+import '../Login.css';
 
 const LoginFormCard = ({ 
   className = '', 
@@ -17,18 +18,14 @@ const LoginFormCard = ({
   localError = null 
 }) => {
   return (
-    <Card 
-      title="Connexion" 
-      className={className} 
-      onClick={() => document.getElementById('email')?.focus()}
-    >
+    <Card title="Connexion" className={className}>
       <form onSubmit={handleSubmit} className="login-form">
         <div className="field">
-          <label htmlFor="email" className="block font-medium mb-2" style={{ color: 'var(--color-text)' }}>
+          <label htmlFor="login-email" className="block font-medium mb-2" style={{ color: 'var(--color-text)' }}>
             Email
           </label>
           <InputText
-            id="email"
+            id="login-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -36,15 +33,16 @@ const LoginFormCard = ({
             required
             className="w-full mb-3"
             disabled={loading}
+            autoComplete="email"
           />
         </div>
 
         <div className="field">
-          <label htmlFor="password" className="block font-medium mb-2" style={{ color: 'var(--color-text)' }}>
+          <label htmlFor="login-password" className="block font-medium mb-2" style={{ color: 'var(--color-text)' }}>
             Mot de passe
           </label>
           <Password
-            id="password"
+            inputId="login-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Votre mot de passe"
@@ -54,6 +52,7 @@ const LoginFormCard = ({
             className="w-full mb-3"
             inputClassName="w-full"
             disabled={loading}
+            autoComplete="current-password"
           />
         </div>
 

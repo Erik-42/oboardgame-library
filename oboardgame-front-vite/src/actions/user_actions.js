@@ -52,7 +52,29 @@ export const checkAuth = createAsyncThunk(
     } catch (error) {
       localStorage.removeItem('user');
       localStorage.removeItem('token');
-      return rejectWithValue(error.response?.data || { message: 'Non authentifié' });
+      // Proxy / API indisponible pendant un restart : traiter comme invité
+      if (!error.response || error.response.status >= 500) {
+        return { user: null };
+      }
+      return rejectWithValue(
+        error.response?.data || { message: 'Non authentifié' }
+      );
+    }
+  }
+);
+
+export const deleteAccountUser = createAsyncThunk(
+  'user/deleteAccount',
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await api.deleteAccount();
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || { message: 'Échec de la suppression du compte' }
+      );
     }
   }
 );

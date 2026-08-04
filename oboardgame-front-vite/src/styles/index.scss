@@ -8,7 +8,7 @@
 @use 'root' as *;
 @use 'reset';
 @use 'primereact_overrides';
-@import url('https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 // 2. Réinitialisation et styles de base
 // --------------------------------------------------------------------------
@@ -50,7 +50,8 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 0;
   margin-bottom: var(--spacing-md);
   font-family: var(--font-family-secondary);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
   line-height: var(--line-height-heading);
   color: var(--color-text);
 }

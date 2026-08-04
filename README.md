@@ -36,12 +36,13 @@ Application web de gestion de collection de jeux de société. Le dépôt contie
 | `oboardgame-front-vite` | Frontend actif (React, Redux Toolkit, Vite, PrimeReact) |
 | `oboardgame-back-main` | API Express + Sequelize + PostgreSQL |
 
-Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (cookie httpOnly), catalogue, recherche, bibliothèque, notes, prêts et contact sont branchés sur l’API.
+Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (cookie httpOnly), catalogue (BoardGameGeek + secours local), recherche, bibliothèque, notes, prêts et contact sont branchés sur l’API.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Fonctionnalités
 
+- Catalogue BoardGameGeek (tendances + recherche) avec import local à l’ajout en bibliothèque
 - Bibliothèque personnelle (CRUD, statuts, prêts)
 - Catalogue et recherche de jeux
 - Notes / commentaires par jeu
@@ -97,12 +98,15 @@ Puis :
 cd oboardgame-back-main
 cp .env.example .env
 # Renseigner PORT, PGPORT, PGDATABASE, PGUSER, PGPASSWORD, JWT_SECRET, NODE_ENV
+# Pour le catalogue BGG : créer une appli sur https://boardgamegeek.com/applications
+# puis renseigner BGG_TOKEN=... (Bearer) et BGG_ENABLED=true
 npm install
 npm run resetDB
+# Si la base existe déjà : npm run migrate:bgg
 npm run dev
 ```
 
-L’API démarre sur [http://localhost:8081](http://localhost:8081) (préfixe `/api`).
+Sans `BGG_TOKEN`, le catalogue utilise la base locale en secours. Avec un jeton valide, `GET /api/boardgame` sert les **tendances** BGG, et `?q=` lance une **recherche** [BoardGameGeek](https://boardgamegeek.com/) (XML API2, appels serveur + cache).
 
 ### 3. Frontend
 

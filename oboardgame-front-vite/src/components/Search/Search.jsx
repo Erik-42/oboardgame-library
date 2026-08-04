@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { InputText } from 'primereact/inputtext';
 import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Message } from 'primereact/message';
 import BoardGameList from '../BoardGames/partials/BoardGameList';
+import SearchField from '../SearchField/SearchField';
 import * as api from '../../services/api';
 import './Search.css';
 
@@ -68,18 +68,13 @@ const Search = () => {
       <section className="search__form-panel">
         <h1 className="search__title">Rechercher un jeu</h1>
         <form className="search__form" onSubmit={handleSearch}>
-          <div className="search__field">
-            <label className="search__label" htmlFor="search-q">
-              Nom du jeu
-            </label>
-            <InputText
-              id="search-q"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="search__input w-full"
-              placeholder="Ex. Catan, Azul…"
-            />
-          </div>
+          <SearchField
+            id="search-q"
+            label="Nom du jeu"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Ex. Catan, Azul…"
+          />
 
           <div className="search__filters">
             <div className="search__field">

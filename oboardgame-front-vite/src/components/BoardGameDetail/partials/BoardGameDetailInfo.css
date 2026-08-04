@@ -1,0 +1,67 @@
+.boardgame-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.boardgame-detail-info__section {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.boardgame-detail-info__title {
+  margin: 0 0 var(--spacing-md);
+  font-family: var(--font-family-secondary);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.boardgame-detail-info__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boardgame-detail-info__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--spacing-sm);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.boardgame-detail-info__fact-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.boardgame-detail-info__fact-value {
+  font-family: var(--font-family-secondary);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.boardgame-detail-info__description {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: var(--line-height-base);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 480px) {
+  .boardgame-detail-info__facts {
+    grid-template-columns: 1fr;
+  }
+}

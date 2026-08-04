@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button } from 'primereact/button';
 import { Sidebar } from 'primereact/sidebar';
 import { logoutUser } from '../../actions/user_actions';
+import logo from '../../assets/img/logos/logo-oboardgame.png';
 import './Header.css';
 
 const Header = () => {
@@ -48,6 +49,7 @@ const Header = () => {
     { label: 'Accueil', icon: 'pi pi-home', path: '/' },
     { label: 'Catalogue', icon: 'pi pi-th-large', path: '/boardgames' },
     { label: 'Bibliothèque', icon: 'pi pi-book', path: '/library' },
+    { label: 'Prêts', icon: 'pi pi-users', path: '/prets' },
     { label: 'Aléatoire', icon: 'pi pi-replay', path: '/random' },
     { label: 'Rechercher', icon: 'pi pi-search', path: '/search' },
     { label: 'Paramètres', icon: 'pi pi-cog', path: '/settings' },
@@ -63,12 +65,22 @@ const Header = () => {
         <div className="header__brand-group">
           <Button
             icon="pi pi-bars"
-            className="p-button-text p-button-rounded p-button-lg mr-3"
+            className="p-button-text p-button-rounded p-button-lg mr-2"
             onClick={() => setSidebarVisible(true)}
             aria-label="Ouvrir le menu"
           />
           <Link to="/" className="header__brand">
-            <h1 className="header__brand-title">O'BoardGame</h1>
+            <img
+              className="header__brand-logo"
+              src={logo}
+              alt=""
+              width={40}
+              height={40}
+            />
+            <span className="header__brand-title">
+              <span className="header__brand-mark">O'</span>
+              Boardgame
+            </span>
           </Link>
         </div>
 

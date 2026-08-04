@@ -1,35 +1,60 @@
 .settings {
-  display: flex;
-  justify-content: center;
-  padding: 2rem 1rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  animation: settings-enter 0.45s ease both;
 }
 
-.settings__form {
-  width: 100%;
-  max-width: 480px;
-  padding: 1.5rem;
-  background: var(--color-surface, #1a1f29);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+.settings__intro {
+  margin-bottom: var(--spacing-xl);
+}
+
+.settings__eyebrow {
+  margin: 0 0 var(--spacing-xs);
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
 }
 
 .settings__title {
-  margin: 0 0 0.35rem;
-  color: var(--color-primary, #38bdf8);
+  margin: 0 0 var(--spacing-sm);
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
 }
 
-.settings__user {
-  margin: 0 0 1rem;
-  color: var(--color-text-muted, #94a3b8);
+.settings__lead {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
 }
 
-.settings__subtitle {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
+.settings__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
 }
 
-.settings__label {
-  display: block;
-  margin-bottom: 0.35rem;
-  color: var(--color-text-muted, #94a3b8);
+@keyframes settings-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings {
+    animation: none;
+  }
 }

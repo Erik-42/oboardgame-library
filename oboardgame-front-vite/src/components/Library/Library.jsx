@@ -7,8 +7,8 @@ import {
   updateGameInLibrary, 
   removeGameFromLibrary 
 } from '../../actions/library_actions';
-import LibraryHeader from './partials/LibraryHeader';
 import LibraryGameCard from './partials/LibraryGameCard';
+import SearchField from '../SearchField/SearchField';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Message } from 'primereact/message';
 import { Button } from 'primereact/button';
@@ -22,6 +22,7 @@ import { Slider } from 'primereact/slider';
 import { Divider } from 'primereact/divider';
 import { InputTextarea } from 'primereact/inputtextarea';
 import * as api from '../../services/api';
+import './Library.css';
 
 const Library = () => {
   const dispatch = useDispatch();
@@ -76,6 +77,8 @@ const Library = () => {
   const sortOptions = [
     { label: 'Nom (A-Z)', value: 'name-asc' },
     { label: 'Nom (Z-A)', value: 'name-desc' },
+    { label: 'Note (croissante)', value: 'rating-asc' },
+    { label: 'Note (décroissante)', value: 'rating-desc' },
     { label: 'Durée (croissante)', value: 'playtime-asc' },
     { label: 'Durée (décroissante)', value: 'playtime-desc' },
     { label: 'Joueurs (croissant)', value: 'players-asc' },
@@ -91,6 +94,13 @@ const Library = () => {
     minRating: 0,
     sortBy: 'name-asc'
   });
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+
+  useEffect(() => {
+    dispatch(fetchLibrary());
+  }, [dispatch]);
   
   // Normalise une entrée library API → forme UI
   const normalizeGame = (game) => {
@@ -136,12 +146,14 @@ const Library = () => {
         player_max: playerMax,
         playtime: typeof time === 'number' ? `${time} min` : String(time),
         players: `${playerMin}-${playerMax}`,
-        image: rawBoardgame.image || '',
+        image: rawBoardgame.image || rawBoardgame.thumbnail || '',
         type: rawBoardgame.type || 'Plateau',
         age: rawBoardgame.age ?? 8,
       },
       status: game.status || 'possédé',
       available: game.available !== undefined ? game.available : game.status !== 'emprunté',
+      rating: game.rating != null ? Number(game.rating) : null,
+      comment: game.comment || null,
     };
   };
 
@@ -169,9 +181,12 @@ const Library = () => {
       // Filtre par disponibilité
       const matchesAvailability = !filters.availableOnly || game.available;
       
-      // Filtre par note minimale
-      const matchesRating = game.rating >= filters.minRating;
-      
+      // Filtre par note minimale (note absente = 0, n'exclut pas si minRating vaut 0)
+      const rating = Number(game.rating);
+      const matchesRating =
+        filters.minRating <= 0 ||
+        (Number.isFinite(rating) && rating >= filters.minRating);
+
       return matchesSearch && matchesPlayers && matchesPlaytime && 
              matchesAvailability && matchesRating;
     }).sort((a, b) => {
@@ -185,6 +200,10 @@ const Library = () => {
         return (a.boardgame.playtime > b.boardgame.playtime ? 1 : -1) * modifier;
       } else if (field === 'players') {
         return (a.boardgame.max_players - b.boardgame.max_players) * modifier;
+      } else if (field === 'rating') {
+        const ratingA = Number.isFinite(Number(a.rating)) ? Number(a.rating) : -1;
+        const ratingB = Number.isFinite(Number(b.rating)) ? Number(b.rating) : -1;
+        return (ratingA - ratingB) * modifier;
       }
       return 0;
     });
@@ -227,18 +246,19 @@ const Library = () => {
   };
   
   const closeDialog = () => {
+    if (isSubmitting) return;
     setDisplayDialog(false);
     setEditingGame(null);
     setSubmitError(null);
-    setIsSubmitting(false); // Reset submission state
   };
 
-  const openEditDialog = async (game) => {
-    setEditingGame(game.id);
+  const openEditDialog = async (entry) => {
+    const game = entry?.boardgame || entry || {};
+    setEditingGame(entry?.id || null);
     let rating = 5;
     let comment = '';
     try {
-      const boardgameId = game.boardgame?.id || game.boardgame_id;
+      const boardgameId = game.id || entry?.boardgame_id;
       if (boardgameId) {
         const { data } = await api.getNoteForGame(boardgameId);
         rating = data?.data?.rating ?? 5;
@@ -248,31 +268,29 @@ const Library = () => {
       // pas de note existante
     }
     setGameForm({
-      name: game.boardgame?.name || game.name || '',
-      description: game.boardgame?.description || game.description || '',
-      players: game.boardgame?.players || '1-4',
-      playtime: game.boardgame?.playtime || '30-60 min',
-      age: game.boardgame?.age || 8,
-      type: game.boardgame?.type || 'Plateau',
-      status: game.status || 'possédé',
-      borrower_name: game.borrower_name || '',
+      name: game.name || '',
+      description: game.description || '',
+      players: game.players || '1-4',
+      playtime: game.playtime || '30-60 min',
+      age: game.age || 8,
+      type: game.type || 'Plateau',
+      status: entry?.status || game.status || 'possédé',
+      borrower_name: entry?.borrower_name || '',
       rating,
       comment,
-      image: game.boardgame?.image || game.image || '',
-      boardgame_id: game.boardgame?.id || game.boardgame_id,
+      image: game.image || '',
+      boardgame_id: game.id || entry?.boardgame_id,
     });
     setSubmitError(null);
     setDisplayDialog(true);
   };
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     setSubmitError(null);
     setIsSubmitting(true);
-    
+
     try {
       const gameData = {
         ...gameForm,
@@ -306,34 +324,32 @@ const Library = () => {
         }
       } else {
         await dispatch(addGameToLibrary(gameData)).unwrap();
-        setGameForm({
-          name: '',
-          description: '',
-          players: '1-4',
-          playtime: '30-60 min',
-          age: 8,
-          type: 'Plateau',
-          status: 'possédé',
-          borrower_name: '',
-          rating: 5,
-          comment: '',
-          image: '',
-        });
       }
-      
-      // Close the dialog first
+
       setDisplayDialog(false);
-      
-      // Reset editing state
       setEditingGame(null);
-      
-      // Refresh the library
+      setGameForm({
+        name: '',
+        description: '',
+        players: '1-4',
+        playtime: '30-60 min',
+        age: 8,
+        type: 'Plateau',
+        status: 'possédé',
+        borrower_name: '',
+        rating: 5,
+        comment: '',
+        image: '',
+      });
       await dispatch(fetchLibrary());
-      
     } catch (error) {
-      console.error('Erreur lors de la soumission du formulaire:', error);
-      setSubmitError('Une erreur est survenue lors de l\'ajout du jeu. Veuillez réessayer.');
-      throw error; // Re-throw to prevent dialog from closing on error
+      const message =
+        (typeof error === 'string' && error) ||
+        error?.payload?.message ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Une erreur est survenue lors de l'ajout du jeu.";
+      setSubmitError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -363,7 +379,7 @@ const Library = () => {
         padding: '1.5rem'
       },
       headerStyle: { 
-        borderBottom: '1px solid var(--surface-border)',
+        borderBottom: '1px solid var(--color-border)',
         padding: '1rem 1.5rem'
       },
       footer: (options) => {
@@ -392,7 +408,7 @@ const Library = () => {
     dispatch(fetchLibrary());
   };
 
-  if (loading && games.length === 0) {
+  if (loading && games.length === 0 && !displayDialog) {
     return (
       <div className="flex justify-content-center align-items-center" style={{ height: '50vh' }}>
         <ProgressSpinner />
@@ -400,7 +416,7 @@ const Library = () => {
     );
   }
 
-  if (error) {
+  if (error && games.length === 0 && !displayDialog) {
     return (
       <div className="p-4">
         <Message 
@@ -419,23 +435,18 @@ const Library = () => {
 
   // Rendu du formulaire de jeu
   const renderGameForm = () => (
-    <form 
-      onSubmit={handleSubmit} 
-      className="p-fluid"
-      style={{
-        backgroundColor: '#1a1f29',
-        padding: '1.5rem',
-        borderRadius: '6px',
-        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1)',
-        border: '1px solid rgba(255, 255, 255, 0.05)'
-      }}
+    <form
+      onSubmit={handleSubmit}
+      className="library-dialog__form p-fluid"
     >
       {submitError && (
         <div className="mb-4">
-          <Message 
-            severity="error" 
-            text={submitError} 
-            onClear={() => setSubmitError(null)}
+          <Message severity="error" text={submitError} />
+          <Button
+            type="button"
+            label="Fermer l'alerte"
+            className="p-button-text p-button-sm mt-2"
+            onClick={() => setSubmitError(null)}
           />
         </div>
       )}
@@ -465,6 +476,7 @@ const Library = () => {
               placeholder="Sélectionnez..."
               className="mb-3 w-full"
               disabled={isSubmitting}
+              appendTo="self"
             />
           </div>
         </div>
@@ -480,6 +492,7 @@ const Library = () => {
               placeholder="Sélectionnez..."
               className="mb-3 w-full"
               disabled={isSubmitting}
+              appendTo="self"
             />
           </div>
         </div>
@@ -512,6 +525,7 @@ const Library = () => {
               onChange={(e) => handleSelectChange(e, 'type')}
               className="mb-3 w-full"
               disabled={isSubmitting || Boolean(editingGame)}
+              appendTo="self"
             />
           </div>
         </div>
@@ -525,6 +539,7 @@ const Library = () => {
               onChange={(e) => handleSelectChange(e, 'status')}
               className="mb-3 w-full"
               disabled={isSubmitting}
+              appendTo="self"
             />
           </div>
         </div>
@@ -586,7 +601,7 @@ const Library = () => {
           label="Annuler"
           icon="pi pi-times"
           className="p-button-text"
-          onClick={() => setDisplayDialog(false)}
+          onClick={closeDialog}
           disabled={isSubmitting}
         />
         <Button
@@ -602,87 +617,84 @@ const Library = () => {
 
   // Rendu des filtres
   const renderFilters = () => (
-    <div className="mb-4 p-3" style={{
-      backgroundColor: '#1a1f29',
-      borderRadius: '6px',
-      border: '1px solid rgba(255, 255, 255, 0.1)'
-    }}>
-      <div className="grid">
-        <div className="col-12 md:col-4">
-          <span className="p-float-label">
-            <InputText
-              id="search"
-              value={filters.searchQuery}
-              onChange={(e) => setFilters({...filters, searchQuery: e.target.value})}
-              className="w-full"
-              placeholder="Rechercher un jeu..."
-            />
-            <label htmlFor="search">Recherche</label>
-          </span>
-        </div>
-        
-        <div className="col-12 md:col-2">
-          <span className="p-float-label">
-            <MultiSelect
-              id="players"
-              value={filters.players}
-              options={playerOptions}
-              onChange={(e) => setFilters({...filters, players: e.value})}
-              display="chip"
-              placeholder="Joueurs"
-              className="w-full"
-            />
-            <label htmlFor="players">Joueurs</label>
-          </span>
-        </div>
-        
-        <div className="col-12 md:col-2">
-          <span className="p-float-label">
-            <MultiSelect
-              id="playtime"
-              value={filters.playtime}
-              options={playtimeOptions}
-              onChange={(e) => setFilters({...filters, playtime: e.value})}
-              display="chip"
-              placeholder="Durée"
-              className="w-full"
-            />
-            <label htmlFor="playtime">Durée</label>
-          </span>
-        </div>
-        
-        <div className="col-12 md:col-2">
-          <span className="p-float-label">
-            <Dropdown
-              id="sort"
-              value={filters.sortBy}
-              options={sortOptions}
-              onChange={(e) => setFilters({...filters, sortBy: e.value})}
-              className="w-full"
-            />
-            <label htmlFor="sort">Trier par</label>
-          </span>
-        </div>
-        
-        <div className="col-12 md:col-2 flex align-items-center gap-2">
-          <InputSwitch
-            id="available"
-            checked={filters.availableOnly}
-            onChange={(e) => setFilters({...filters, availableOnly: e.value})}
+    <div className="library-filters">
+      <div className="library-filters__grid">
+        <div className="library-filters__item library-filters__item--search">
+          <SearchField
+            id="library-search"
+            label="Recherche"
+            value={filters.searchQuery}
+            onChange={(e) => setFilters({ ...filters, searchQuery: e.target.value })}
+            placeholder="Rechercher un jeu…"
           />
-          <label htmlFor="available" className="text-sm">Disponible uniquement</label>
+        </div>
+
+        <div className="library-filters__item">
+          <label htmlFor="library-players" className="library-filters__label">
+            Joueurs
+          </label>
+          <MultiSelect
+            inputId="library-players"
+            value={filters.players}
+            options={playerOptions}
+            onChange={(e) => setFilters({ ...filters, players: e.value })}
+            display="chip"
+            placeholder="Tous"
+            className="w-full"
+          />
+        </div>
+
+        <div className="library-filters__item">
+          <label htmlFor="library-playtime" className="library-filters__label">
+            Durée
+          </label>
+          <MultiSelect
+            inputId="library-playtime"
+            value={filters.playtime}
+            options={playtimeOptions}
+            onChange={(e) => setFilters({ ...filters, playtime: e.value })}
+            display="chip"
+            placeholder="Toutes"
+            className="w-full"
+          />
+        </div>
+
+        <div className="library-filters__item">
+          <label htmlFor="library-sort" className="library-filters__label">
+            Trier par
+          </label>
+          <Dropdown
+            inputId="library-sort"
+            value={filters.sortBy}
+            options={sortOptions}
+            onChange={(e) => setFilters({ ...filters, sortBy: e.value })}
+            className="w-full"
+          />
+        </div>
+
+        <div className="library-filters__item library-filters__item--switch">
+          <InputSwitch
+            inputId="library-available"
+            checked={filters.availableOnly}
+            onChange={(e) => setFilters({ ...filters, availableOnly: e.value })}
+          />
+          <label htmlFor="library-available" className="library-filters__switch-label">
+            Disponible uniquement
+          </label>
         </div>
       </div>
-      
-      <div className="mt-3">
-        <label htmlFor="rating" className="block mb-2">Note minimale: {filters.minRating}</label>
+
+      <div className="library-filters__rating">
+        <label htmlFor="library-rating" className="library-filters__label">
+          Note minimale : {filters.minRating}
+        </label>
         <Slider
-          id="rating"
+          id="library-rating"
           value={filters.minRating}
-          onChange={(e) => setFilters({...filters, minRating: e.value})}
+          onChange={(e) => setFilters({ ...filters, minRating: e.value })}
           min={0}
-          max={5}
-          step={0.5}
+          max={10}
+          step={1}
           className="w-full"
         />
       </div>
@@ -690,8 +702,8 @@ const Library = () => {
   );
 
   return (
-    <div className="p-4">
-      <div className="flex justify-content-between align-items-center mb-4">
+    <div className="library">
+      <div className="flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h1>Ma Bibliothèque</h1>
         <Button
           label="Ajouter un jeu"
@@ -704,8 +716,8 @@ const Library = () => {
       {/* Panneau de filtres */}
       {renderFilters()}
       
-      <div className="flex justify-content-between align-items-center mb-3">
-        <div className="text-500">
+      <div className="flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div style={{ color: 'var(--color-text-muted)' }}>
           {filteredGames.length} jeu{filteredGames.length > 1 ? 'x' : ''} trouvé{filteredGames.length > 1 ? 's' : ''}
         </div>
         <Button
@@ -727,32 +739,26 @@ const Library = () => {
         visible={displayDialog}
         header={editingGame ? 'Modifier le jeu' : 'Ajouter un nouveau jeu'}
         modal
-        className="p-fluid"
-        style={{ 
-          backgroundColor: '#1a1f29',
-          borderRadius: '8px',
-          border: '1px solid rgba(255, 255, 255, 0.1)'
-        }}
-        contentStyle={{ 
-          backgroundColor: '#1a1f29',
-          borderRadius: '0 0 8px 8px',
-          padding: '0',
-          border: 'none',
-          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.2)'
+        appendTo={document.body}
+        baseZIndex={1200}
+        className="library-dialog p-fluid"
+        style={{ width: 'min(92vw, 40rem)' }}
+        contentStyle={{
+          backgroundColor: 'var(--color-surface)',
+          padding: '1rem 1.25rem 1.25rem',
+          maxHeight: '70vh',
+          overflowY: 'auto',
         }}
         headerStyle={{
-          backgroundColor: '#1a1f29',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-          padding: '1.5rem',
-          margin: 0,
-          borderTopLeftRadius: '8px',
-          borderTopRightRadius: '8px',
-          color: '#f8fafc',
-          fontWeight: 500
+          backgroundColor: 'var(--color-surface)',
+          borderBottom: '1px solid var(--color-border)',
+          color: 'var(--color-text)',
+          fontWeight: 600,
         }}
         onHide={closeDialog}
-        closable={!isSubmitting}
+        closable
         dismissableMask={!isSubmitting}
+        blockScroll
       >
         {renderGameForm()}
       </Dialog>
@@ -761,7 +767,9 @@ const Library = () => {
         <div className="text-center p-4">
           <i className="pi pi-inbox" style={{ fontSize: '3rem', color: 'var(--primary-color)' }} />
           <h3>Votre bibliothèque est vide</h3>
-          <p className="text-600">Ajoutez des jeux pour commencer</p>
+          <p style={{ color: 'var(--color-text-secondary)' }}>
+            Ajoutez des jeux pour commencer
+          </p>
           <Button
             label="Ajouter un jeu"
             icon="pi pi-plus"
@@ -775,14 +783,19 @@ const Library = () => {
             const game = entry.boardgame || {};
             return (
               <div key={entry.id} className="col-12 md:col-4 mb-4">
-                <LibraryGameCard game={game} />
+                <LibraryGameCard
+                  game={game}
+                  rating={entry.rating}
+                  comment={entry.comment}
+                  status={entry.status}
+                />
                 <div className="flex justify-content-center gap-2 mt-2">
                   <Button
                     icon="pi pi-pencil"
                     className="p-button-rounded p-button-text"
                     tooltip="Modifier"
                     tooltipOptions={{ position: 'top' }}
-                    onClick={() => openEditDialog(game)}
+                    onClick={() => openEditDialog(entry)}
                   />
                   <Button
                     icon="pi pi-trash"

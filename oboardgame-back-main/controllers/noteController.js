@@ -24,8 +24,9 @@ const noteController = {
         where: { user_id: userId, boardgame_id: boardgameId },
         include: [{ model: Boardgame, as: "boardgame" }],
       });
+      // Soft : pas de note = 200 + data null (évite un 404 bruyant côté front)
       if (!note) {
-        return res.status(404).json({ message: "Aucune note pour ce jeu." });
+        return res.status(200).json({ message: "Aucune note pour ce jeu.", data: null });
       }
       return res.status(200).json({ message: "Note trouvée", data: note });
     } catch (error) {

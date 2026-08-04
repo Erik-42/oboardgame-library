@@ -1,0 +1,63 @@
+.game-rating {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.game-rating--empty {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-text-muted);
+}
+
+.game-rating__icon {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+}
+
+.game-rating--empty .game-rating__icon {
+  color: var(--color-text-muted);
+}
+
+.game-rating__label {
+  font-size: 0.8rem;
+  font-family: var(--font-family-secondary);
+  letter-spacing: 0.04em;
+}
+
+.game-rating__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-family: var(--font-family-secondary);
+  color: var(--color-primary);
+}
+
+.game-rating__value {
+  font-size: 1.15rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.game-rating--sm .game-rating__value {
+  font-size: 1rem;
+}
+
+.game-rating__max {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.game-rating__comment {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

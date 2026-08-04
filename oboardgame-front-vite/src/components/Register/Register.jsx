@@ -7,13 +7,14 @@ import { Password } from 'primereact/password';
 import { Button } from 'primereact/button';
 import { Card } from 'primereact/card';
 import { Message } from 'primereact/message';
+import './Register.css';
 
 const Register = () => {
   const [formData, setFormData] = useState({
     pseudo: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
   });
   const [validationErrors, setValidationErrors] = useState({});
   const dispatch = useDispatch();
@@ -23,24 +24,26 @@ const Register = () => {
   const validateForm = () => {
     const newErrors = {};
     if (!formData.pseudo.trim()) newErrors.pseudo = 'Le pseudo est requis';
-    if (!formData.email) newErrors.email = 'L\'email est requis';
+    if (!formData.email) newErrors.email = "L'email est requis";
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email invalide';
     if (!formData.password) newErrors.password = 'Le mot de passe est requis';
     else if (!/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/.test(formData.password)) {
       newErrors.password =
         'Minimum 8 caractères, avec majuscule, minuscule et chiffre';
     }
-    if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Les mots de passe ne correspondent pas';
-    
+    if (formData.password !== formData.confirmPassword) {
+      newErrors.confirmPassword = 'Les mots de passe ne correspondent pas';
+    }
+
     setValidationErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (validationErrors[name]) {
-      setValidationErrors(prev => ({ ...prev, [name]: undefined }));
+      setValidationErrors((prev) => ({ ...prev, [name]: undefined }));
     }
   };
 
@@ -50,87 +53,103 @@ const Register = () => {
       dispatch(registerUser(formData))
         .unwrap()
         .then(() => {
-          navigate('/login?registered=true'); // Rediriger avec un message de succès
+          navigate('/login?registered=true');
         })
-        .catch((err) => {
-          console.error('Erreur d\'inscription:', err);
-        });
+        .catch(() => {});
     }
   };
 
   return (
-    <div className="flex justify-content-center align-items-center min-h-screen">
-      <Card title="Créer un compte" className="w-full max-w-md">
-        <form onSubmit={handleSubmit} className="p-fluid">
-          {serverError && <Message severity="error" text={serverError} className="mb-3" />}
-          
-          <div className="field mb-3">
-            <label htmlFor="pseudo">Pseudo *</label>
+    <div className="register">
+      <Card title="Créer un compte" className="register__card">
+        <form onSubmit={handleSubmit} className="register__form">
+          {serverError && (
+            <Message severity="error" text={serverError} className="mb-3" />
+          )}
+
+          <div className="register__field">
+            <label htmlFor="register-pseudo">Pseudo</label>
             <InputText
-              id="pseudo"
+              id="register-pseudo"
               name="pseudo"
               value={formData.pseudo}
               onChange={handleChange}
-              className={validationErrors.pseudo ? 'p-invalid' : ''}
+              className={validationErrors.pseudo ? 'p-invalid w-full' : 'w-full'}
+              autoComplete="username"
             />
-            {validationErrors.pseudo && <small className="p-error">{validationErrors.pseudo}</small>}
+            {validationErrors.pseudo && (
+              <small className="p-error">{validationErrors.pseudo}</small>
+            )}
           </div>
-          
-          <div className="field mb-3">
-            <label htmlFor="email">Email *</label>
+
+          <div className="register__field">
+            <label htmlFor="register-email">Email</label>
             <InputText
-              id="email"
+              id="register-email"
               name="email"
               type="email"
               value={formData.email}
               onChange={handleChange}
-              className={validationErrors.email ? 'p-invalid' : ''}
+              className={validationErrors.email ? 'p-invalid w-full' : 'w-full'}
+              autoComplete="email"
             />
-            {validationErrors.email && <small className="p-error">{validationErrors.email}</small>}
+            {validationErrors.email && (
+              <small className="p-error">{validationErrors.email}</small>
+            )}
           </div>
-          
-          <div className="field mb-3">
-            <label htmlFor="password">Mot de passe *</label>
+
+          <div className="register__field">
+            <label htmlFor="register-password">Mot de passe</label>
             <Password
-              id="password"
+              inputId="register-password"
               name="password"
               value={formData.password}
               onChange={handleChange}
               toggleMask
-              className={validationErrors.password ? 'p-invalid' : ''}
               feedback={false}
+              className={validationErrors.password ? 'p-invalid w-full' : 'w-full'}
+              inputClassName="w-full"
+              autoComplete="new-password"
             />
-            {validationErrors.password && <small className="p-error">{validationErrors.password}</small>}
+            {validationErrors.password && (
+              <small className="p-error">{validationErrors.password}</small>
+            )}
           </div>
-          
-          <div className="field mb-4">
-            <label htmlFor="confirmPassword">Confirmer le mot de passe *</label>
+
+          <div className="register__field">
+            <label htmlFor="register-confirm">Confirmer le mot de passe</label>
             <Password
-              id="confirmPassword"
+              inputId="register-confirm"
               name="confirmPassword"
               value={formData.confirmPassword}
               onChange={handleChange}
               toggleMask
-              className={validationErrors.confirmPassword ? 'p-invalid' : ''}
               feedback={false}
+              className={
+                validationErrors.confirmPassword ? 'p-invalid w-full' : 'w-full'
+              }
+              inputClassName="w-full"
+              autoComplete="new-password"
             />
-            {validationErrors.confirmPassword && <small className="p-error">{validationErrors.confirmPassword}</small>}
+            {validationErrors.confirmPassword && (
+              <small className="p-error">{validationErrors.confirmPassword}</small>
+            )}
           </div>
-          
-          <Button 
-            type="submit" 
-            label={loading ? 'Inscription en cours...' : 'S\'inscrire'} 
-            className="w-full" 
+
+          <Button
+            type="submit"
+            label={loading ? 'Inscription…' : "S'inscrire"}
+            className="w-full"
             loading={loading}
           />
-          
-          <div className="text-center mt-3">
-            <p>Déjà inscrit ? <Link to="/login">Se connecter</Link></p>
-          </div>
+
+          <p className="register__footer">
+            Déjà inscrit ? <Link to="/login">Se connecter</Link>
+          </p>
         </form>
       </Card>
     </div>
   );
 };
-  
+
 export default Register;

@@ -1,25 +1,40 @@
 .filter-panel {
-  padding: 1.25rem;
-  background: var(--color-surface, #1a1f29);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
 }
 
 .filter-panel__title {
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
-  color: var(--color-text, #f8fafc);
+  margin: 0 0 var(--spacing-md);
+  font-family: var(--font-family-secondary);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
 }
 
 .filter-panel__field {
-  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: var(--spacing-md);
+  min-width: 0;
+}
+
+.filter-panel__field:last-child {
+  margin-bottom: 0;
 }
 
 .filter-panel__label {
-  display: block;
-  margin-bottom: 0.35rem;
-  font-size: 0.875rem;
-  color: var(--color-text-muted, #94a3b8);
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  line-height: 1.2;
 }
 
 .filter-panel__dropdown {

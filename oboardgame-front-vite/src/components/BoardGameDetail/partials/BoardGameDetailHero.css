@@ -1,0 +1,115 @@
+.boardgame-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) 1fr;
+  gap: var(--spacing-xl);
+  align-items: end;
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.boardgame-detail-hero__media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+}
+
+.boardgame-detail-hero__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.boardgame-detail-hero__placeholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 12rem;
+  color: var(--color-text-muted);
+  font-size: 3rem;
+}
+
+.boardgame-detail-hero__eyebrow {
+  margin: 0 0 var(--spacing-xs);
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.boardgame-detail-hero__title {
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.03em;
+  line-height: var(--line-height-heading);
+  color: var(--color-text);
+}
+
+.boardgame-detail-hero__year {
+  margin: 0.5rem 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.boardgame-detail-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: var(--spacing-md);
+}
+
+.boardgame-detail-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-family-secondary);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+}
+
+.boardgame-detail-hero__badge--souhaité {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.boardgame-detail-hero__badge--emprunté {
+  background: var(--color-secondary);
+  color: var(--color-text-on-dark);
+}
+
+.boardgame-detail-hero__badge--joué {
+  background: var(--color-crimson);
+  color: #fff;
+}
+
+.boardgame-detail-hero__badge--rating {
+  background: rgba(212, 160, 23, 0.18);
+  color: var(--color-primary-light);
+  border: 1px solid rgba(212, 160, 23, 0.35);
+}
+
+@media (max-width: 640px) {
+  .boardgame-detail-hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .boardgame-detail-hero__media {
+    max-width: 14rem;
+  }
+}

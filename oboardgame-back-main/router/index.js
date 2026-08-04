@@ -25,9 +25,12 @@ router.delete("/deleteAccount", auth, userController.deleteAccount);
 router.put("/updatePassword/:token", userController.updatePasswordIfForgot);
 router.put("/validateAccount", auth, userController.validateAccount);
 
-// BOARDGAME (lecture publique)
+// BOARDGAME (lecture publique + import BGG)
 router.get("/boardgame/random", boardgameController.random);
+router.get("/boardgame/bgg/:bggId", boardgameController.readOneByBggId);
+router.get("/boardgame/:id", boardgameController.readOne);
 router.get("/boardgame", boardgameController.read);
+router.post("/boardgame/import", auth, boardgameController.importFromBgg);
 router.post("/boardgame/create", auth, boardgameController.create);
 router.put("/boardgame/update/:id", auth, boardgameController.update);
 router.delete("/boardgame/delete/:id", auth, boardgameController.delete);

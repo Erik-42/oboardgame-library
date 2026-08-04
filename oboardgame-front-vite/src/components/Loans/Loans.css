@@ -1,0 +1,132 @@
+.loans {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  animation: loans-enter 0.4s ease both;
+}
+
+.loans__intro {
+  margin-bottom: var(--spacing-xl);
+}
+
+.loans__eyebrow {
+  margin: 0 0 var(--spacing-xs);
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+
+.loans__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.loans__title {
+  margin: 0 0 var(--spacing-sm);
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.loans__lead {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.loans__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+}
+
+.loans__search {
+  flex: 1 1 16rem;
+  min-width: 0;
+  max-width: 28rem;
+}
+
+.loans__library-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  font-family: var(--font-family-secondary);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.loans__library-link:hover,
+.loans__library-link:focus-visible {
+  color: var(--color-primary-light);
+}
+
+@media (max-width: 560px) {
+  .loans__search {
+    max-width: none;
+  }
+}
+
+.loans__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.loans__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-xxl);
+}
+
+.loans__hint {
+  margin-top: var(--spacing-lg);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.loans__hint a {
+  color: var(--color-primary);
+}
+
+.loans__dialog-content {
+  padding: var(--spacing-lg) !important;
+  background: var(--color-surface);
+}
+
+@keyframes loans-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loans {
+    animation: none;
+  }
+}

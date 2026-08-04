@@ -38,12 +38,12 @@ const RandomGame = () => {
 
   return (
     <div className="random-game">
-      <header className="random-game__header">
+      <div className="random-game__header">
         <h1 className="random-game__title">Sélection aléatoire</h1>
         <p className="random-game__subtitle">
           Tire un jeu au hasard dans le catalogue.
         </p>
-      </header>
+      </div>
 
       <div className="random-game__controls">
         <Dropdown

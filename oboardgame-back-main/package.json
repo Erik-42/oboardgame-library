@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon index.js",
     "resetDB": "psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/create_table.sql && psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/seeding.sql",
+    "migrate:bgg": "psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/migrate_bgg.sql",
     "test": "jest --runInBand",
     "test:watch": "jest --watch --runInBand",
     "validate:phase1": "bash scripts/validate-phase1.sh"
@@ -22,6 +23,7 @@
     "crypto-js": "^4.2.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
+    "fast-xml-parser": "^5.10.1",
     "jsonwebtoken": "^9.0.2",
     "log4js": "^6.9.1",
     "nodemailer": "^6.9.15",

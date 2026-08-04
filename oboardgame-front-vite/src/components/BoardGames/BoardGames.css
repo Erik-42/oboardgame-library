@@ -9,13 +9,17 @@
 
 .boardgames__title {
   margin: 0 0 0.35rem;
+  font-family: var(--font-family-secondary);
   font-size: 1.75rem;
-  color: var(--color-primary, #38bdf8);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
 }
 
 .boardgames__subtitle {
   margin: 0;
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-text-muted);
+  line-height: var(--line-height-base);
 }
 
 .boardgames__layout {
@@ -28,7 +32,7 @@
 .boardgames__count {
   margin: 0 0 1rem;
   font-size: 0.9rem;
-  color: var(--color-text-muted, #94a3b8);
+  color: var(--color-text-muted);
 }
 
 .boardgames__loading {

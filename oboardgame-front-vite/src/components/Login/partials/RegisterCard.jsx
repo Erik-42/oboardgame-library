@@ -8,13 +8,9 @@ const RegisterCard = ({ className = '' }) => {
   const navigate = useNavigate();
 
   return (
-    <Card
-      title="Première visite ?"
-      className={className}
-      onClick={() => navigate('/register')}
-    >
-      <p style={{ color: 'var(--color-text-secondary)' }}>
-        Créez un compte pour rejoindre la communauté O'BoardGame et accéder à toutes les fonctionnalités.
+    <Card title="Première visite ?" className={className}>
+      <p style={{ color: 'var(--color-text-secondary)', marginTop: 0 }}>
+        Créez un compte pour rejoindre la communauté et accéder à toutes les fonctionnalités.
       </p>
       <Button
         type="button"
@@ -25,7 +21,7 @@ const RegisterCard = ({ className = '' }) => {
       />
       <div className="help-box" role="note">
         <i className="pi pi-info-circle" aria-hidden="true" />
-        <span>Besoin d'aide ? Contactez-nous à support@oboardgame.fr.</span>
+        <span>Besoin d&apos;aide ? Contactez-nous à support@oboardgame.fr.</span>
       </div>
     </Card>
   );

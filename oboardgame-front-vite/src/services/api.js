@@ -68,7 +68,16 @@ export const mapBoardgameForUi = (boardgame = {}) => {
     description:
       boardgame.description ||
       (boardgame.type ? `Type : ${boardgame.type} · Âge ${boardgame.age || '?'}+` : ''),
-    image: boardgame.image || '',
+    image: boardgame.image || boardgame.thumbnail || '',
+    thumbnail: boardgame.thumbnail || boardgame.image || '',
+    bgg_id: boardgame.bgg_id ?? null,
+    source: boardgame.source || (boardgame.bgg_id && !boardgame.id ? 'bgg' : 'local'),
+    bgg_url:
+      boardgame.bgg_url ||
+      (boardgame.bgg_id
+        ? `https://boardgamegeek.com/boardgame/${boardgame.bgg_id}`
+        : null),
+    yearpublished: boardgame.yearpublished ?? null,
   };
 };
 
@@ -78,6 +87,8 @@ export const mapLibraryEntryForUi = (entry) => {
     ...entry,
     status: entry.status || 'possédé',
     available: entry.status !== 'emprunté',
+    rating: entry.rating != null ? Number(entry.rating) : null,
+    comment: entry.comment || null,
     boardgame: mapBoardgameForUi(entry.boardgame || {}),
   };
 };
@@ -147,27 +158,42 @@ export const addGameToLibrary = async (gameData) => {
     type: gameData.type || 'Plateau',
   };
 
+  // Find-or-create dans le catalogue local, puis ajout à la bibliothèque utilisateur
   const gameResponse = await apiClient.post('/boardgame/create', boardgamePayload);
-  const created =
+  const boardgame =
     gameResponse.data?.newBoardgame || gameResponse.data?.data || gameResponse.data;
-  const boardgameId = created?.id;
+  const boardgameId = boardgame?.id;
 
   if (!boardgameId) {
-    throw new Error("Impossible de récupérer l'identifiant du jeu créé");
+    throw new Error("Impossible de récupérer l'identifiant du jeu");
   }
 
-  const libraryResponse = await apiClient.post('/library', {
-    boardgame_id: boardgameId,
-    status: toApiStatus(gameData.status || 'possédé'),
-  });
+  try {
+    const libraryResponse = await apiClient.post('/library', {
+      boardgame_id: boardgameId,
+      status: toApiStatus(gameData.status || 'possédé'),
+      borrower_name: gameData.borrower_name || undefined,
+    });
 
-  return {
-    ...libraryResponse,
-    data: {
-      ...libraryResponse.data,
-      data: mapLibraryEntryForUi(libraryResponse.data?.data),
-    },
-  };
+    return {
+      ...libraryResponse,
+      data: {
+        ...libraryResponse.data,
+        data: mapLibraryEntryForUi(libraryResponse.data?.data),
+      },
+    };
+  } catch (error) {
+    // Ancien comportement 409 : remonter un message clair
+    if (error.response?.status === 409) {
+      const err = new Error(
+        error.response?.data?.message ||
+          'Ce jeu est déjà dans votre bibliothèque.'
+      );
+      err.response = error.response;
+      throw err;
+    }
+    throw error;
+  }
 };
 
 export const updateGameStatus = async (id, status, loan = {}) => {
@@ -211,6 +237,35 @@ export const getBoardgames = async (filters = {}) => {
   };
 };
 
+export const getBoardgameById = async (id) => {
+  const response = await apiClient.get(`/boardgame/${id}`);
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      data: mapBoardgameForUi(response.data?.data || {}),
+    },
+  };
+};
+
+export const getBoardgameByBggId = async (bggId) => {
+  const response = await apiClient.get(`/boardgame/bgg/${bggId}`);
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      data: mapBoardgameForUi(response.data?.data || {}),
+    },
+  };
+};
+
+/** Chemin front vers la fiche détail d'un jeu. */
+export const getBoardgameDetailPath = (game) => {
+  if (game?.id) return `/boardgames/${game.id}`;
+  if (game?.bgg_id) return `/boardgames/bgg/${game.bgg_id}`;
+  return null;
+};
+
 /** Ajoute un jeu déjà existant au catalogue dans la bibliothèque. */
 export const addExistingGameToLibrary = async (boardgameId, status = 'possédé') => {
   const libraryResponse = await apiClient.post('/library', {
@@ -226,6 +281,26 @@ export const addExistingGameToLibrary = async (boardgameId, status = 'possédé'
   };
 };
 
+/** Importe un jeu BGG en base locale (idempotent via bgg_id). */
+export const importBoardgameFromBgg = (bggId) =>
+  apiClient.post('/boardgame/import', { bgg_id: bggId });
+
+/**
+ * Ajoute un jeu du catalogue (local ou BGG) à la bibliothèque.
+ * Si le jeu n'existe que côté BGG, il est d'abord importé en base locale.
+ */
+export const addCatalogueGameToLibrary = async (game, status = 'possédé') => {
+  let boardgameId = game?.id;
+  if (!boardgameId && game?.bgg_id) {
+    const imported = await importBoardgameFromBgg(game.bgg_id);
+    boardgameId = imported.data?.data?.id;
+  }
+  if (!boardgameId) {
+    throw new Error("Impossible d'identifier le jeu à ajouter");
+  }
+  return addExistingGameToLibrary(boardgameId, status);
+};
+
 export const sendContactForm = (formData) =>
   apiClient.post('/contact', formData);
 
@@ -237,6 +312,8 @@ export const resetPasswordWithToken = (token, password, passwordRepeat) =>
 
 export const changePassword = (password, newPassword, newPasswordRepeat) =>
   apiClient.put('/updatePassword', { password, newPassword, newPasswordRepeat });
+
+export const deleteAccount = () => apiClient.delete('/deleteAccount');
 
 export const getRandomBoardgame = async (filters = {}) => {
   const params = {};

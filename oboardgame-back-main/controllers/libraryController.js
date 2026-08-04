@@ -1,4 +1,4 @@
-const { UserLibrary, Boardgame } = require("../models/associations");
+const { UserLibrary, Boardgame, Note } = require("../models/associations");
 const {
   VALID_STATUSES,
   normalizeStatus,
@@ -9,15 +9,35 @@ const libraryController = {
     try {
       const userId = parseInt(req.user.id, 10);
 
-      const libraryEntries = await UserLibrary.findAll({
-        where: { user_id: userId },
-        include: [{ model: Boardgame, as: "boardgame" }],
-        order: [[{ model: Boardgame, as: "boardgame" }, "name", "ASC"]],
+      const [libraryEntries, notes] = await Promise.all([
+        UserLibrary.findAll({
+          where: { user_id: userId },
+          include: [{ model: Boardgame, as: "boardgame" }],
+          order: [[{ model: Boardgame, as: "boardgame" }, "name", "ASC"]],
+        }),
+        Note.findAll({
+          where: { user_id: userId },
+          attributes: ["boardgame_id", "rating", "comment", "updated_at"],
+        }),
+      ]);
+
+      const notesByBoardgameId = new Map(
+        notes.map((note) => [note.boardgame_id, note])
+      );
+
+      const data = libraryEntries.map((entry) => {
+        const plain = entry.toJSON();
+        const note = notesByBoardgameId.get(plain.boardgame_id);
+        return {
+          ...plain,
+          rating: note?.rating ?? null,
+          comment: note?.comment ?? null,
+        };
       });
 
       return res.status(200).json({
         message: "Bibliothèque récupérée avec succès",
-        data: libraryEntries,
+        data,
       });
     } catch (error) {
       console.error(error);
@@ -46,11 +66,14 @@ const libraryController = {
 
       const existingEntry = await UserLibrary.findOne({
         where: { user_id: userId, boardgame_id },
+        include: [{ model: Boardgame, as: "boardgame" }],
       });
       if (existingEntry) {
-        return res
-          .status(409)
-          .json({ message: "Ce jeu est déjà dans votre bibliothèque." });
+        return res.status(200).json({
+          message: "Ce jeu est déjà dans votre bibliothèque.",
+          existing: true,
+          data: existingEntry,
+        });
       }
 
       const newLibraryEntry = await UserLibrary.create({
@@ -65,6 +88,7 @@ const libraryController = {
 
       return res.status(201).json({
         message: "Jeu ajouté à la bibliothèque avec succès !",
+        existing: false,
         data: entryWithGame,
       });
     } catch (error) {

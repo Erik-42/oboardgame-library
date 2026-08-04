@@ -12,7 +12,7 @@ const defaultOptionsSanitize = {
 };
 
 const rateLimiter = new RateLimiterMemory({
-  points: 3,
+  points: process.env.NODE_ENV === "production" ? 5 : 30,
   duration: 5 * 60,
 });
 
@@ -33,12 +33,22 @@ const authController = {
     const currentPassword = sanitizeHtml(password, defaultOptionsSanitize);
 
     try {
-      await rateLimiter.consume(currentEmail);
-
       if (!currentPassword || !currentEmail) {
         return res
           .status(401)
           .json({ message: "Tous les champs sont obligatoires !" });
+      }
+
+      try {
+        await rateLimiter.consume(currentEmail);
+      } catch (rateError) {
+        if (rateError?.remainingPoints !== undefined || rateError?.msBeforeNext) {
+          return res.status(429).json({
+            message:
+              "Trop de tentatives de connexion. Réessaie dans quelques minutes.",
+          });
+        }
+        throw rateError;
       }
 
       const user = await User.findOne({
@@ -51,6 +61,9 @@ const authController = {
           .status(401)
           .json({ message: "Email ou mot de passe incorrect" });
       }
+
+      // Succès : remet le compteur à zéro pour cet email
+      await rateLimiter.delete(currentEmail).catch(() => {});
 
       const safeUser = toSafeUser(user);
       const token = jwt.sign({ user: safeUser }, process.env.JWT_SECRET, {
@@ -68,12 +81,6 @@ const authController = {
         .status(200)
         .json({ message: "Connexion réussie !", user: safeUser });
     } catch (error) {
-      if (error?.remainingPoints !== undefined || error?.msBeforeNext) {
-        return res.status(401).json({
-          message:
-            "Trop de tentatives de connexion. Réessaie dans 5 minutes.",
-        });
-      }
       console.error(error);
       return res.status(500).json({ message: "Erreur lors de la connexion" });
     }

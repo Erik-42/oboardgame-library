@@ -1,0 +1,61 @@
+.boardgame-detail {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  animation: boardgame-detail-enter 0.4s ease both;
+}
+
+.boardgame-detail--loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-xxl);
+}
+
+.boardgame-detail__panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-xl);
+}
+
+.boardgame-detail__back {
+  margin-top: var(--spacing-lg);
+}
+
+.boardgame-detail__back-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-family: var(--font-family-secondary);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+
+.boardgame-detail__back-btn:hover,
+.boardgame-detail__back-btn:focus-visible {
+  color: var(--color-primary-light);
+}
+
+@keyframes boardgame-detail-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 720px) {
+  .boardgame-detail__panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boardgame-detail {
+    animation: none;
+  }
+}

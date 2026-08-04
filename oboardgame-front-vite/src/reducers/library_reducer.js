@@ -5,6 +5,7 @@ import {
   updateGameInLibrary,
   removeGameFromLibrary,
 } from '../actions/library_actions';
+import { logoutUser, deleteAccountUser } from '../actions/user_actions';
 
 const initialState = {
   games: [],
@@ -14,55 +15,69 @@ const initialState = {
 
 const libraryReducer = createReducer(initialState, (builder) => {
   builder
+    .addCase(fetchLibrary.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
     .addCase(fetchLibrary.fulfilled, (state, action) => {
       state.loading = false;
       const gamesData = action.payload?.data || [];
       state.games = Array.isArray(gamesData) ? gamesData : [];
       state.error = null;
     })
-    .addCase(addGameToLibrary.fulfilled, (state, action) => {
+    .addCase(fetchLibrary.rejected, (state, action) => {
       state.loading = false;
+      state.error =
+        action.payload?.message ||
+        action.error?.message ||
+        "Impossible de charger la bibliothèque.";
+    })
+    .addCase(addGameToLibrary.fulfilled, (state, action) => {
       const newGame = action.payload?.data;
-      if (newGame) {
+      if (!newGame?.id) return;
+      const exists = state.games.some((game) => game.id === newGame.id);
+      if (!exists) {
         state.games.push(newGame);
       }
+      state.error = null;
+    })
+    .addCase(addGameToLibrary.rejected, (state, action) => {
+      state.error =
+        action.payload?.message ||
+        action.error?.message ||
+        "Impossible d'ajouter le jeu.";
     })
     .addCase(updateGameInLibrary.fulfilled, (state, action) => {
-      state.loading = false;
       const updatedGame = action.payload?.data;
       if (updatedGame) {
         const index = state.games.findIndex((game) => game.id === updatedGame.id);
         if (index !== -1) {
-          state.games[index] = updatedGame;
+          const previous = state.games[index];
+          state.games[index] = {
+            ...previous,
+            ...updatedGame,
+            rating:
+              updatedGame.rating != null ? updatedGame.rating : previous.rating,
+            comment:
+              updatedGame.comment != null
+                ? updatedGame.comment
+                : previous.comment,
+            boardgame: updatedGame.boardgame || previous.boardgame,
+          };
         }
       }
+      state.error = null;
     })
-    .addCase(removeGameFromLibrary.fulfilled, (state, action) => {
+    .addCase(logoutUser.fulfilled, (state) => {
+      state.games = [];
       state.loading = false;
-      const gameId = action.payload?.id;
-      if (gameId) {
-        state.games = state.games.filter((game) => game.id !== gameId);
-      }
+      state.error = null;
     })
-    .addMatcher(
-      (action) =>
-        action.type.startsWith('library/') && action.type.endsWith('/pending'),
-      (state) => {
-        state.loading = true;
-        state.error = null;
-      }
-    )
-    .addMatcher(
-      (action) =>
-        action.type.startsWith('library/') && action.type.endsWith('/rejected'),
-      (state, action) => {
-        state.loading = false;
-        state.error =
-          action.payload?.message ||
-          action.error?.message ||
-          "Une erreur est survenue lors de l'opération.";
-      }
-    );
+    .addCase(deleteAccountUser.fulfilled, (state) => {
+      state.games = [];
+      state.loading = false;
+      state.error = null;
+    });
 });
 
 export default libraryReducer;

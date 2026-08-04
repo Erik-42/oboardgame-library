@@ -8,25 +8,26 @@ const WelcomeCard = ({ className = '' }) => {
 
   return (
     <Card
-      title="Bienvenue sur O'BoardGame"
+      title="O'Boardgame Library"
       className={className}
       onClick={() => navigate('/')}
+      style={{ cursor: 'pointer' }}
     >
-      <p style={{ color: 'var(--color-text-secondary)' }}>
-        Retrouvez, organisez et partagez votre collection de jeux de société en toute simplicité.
+      <p style={{ color: 'var(--color-text-secondary)', marginTop: 0 }}>
+        Collection, prêts et notations — tout pour piloter votre ludothèque.
       </p>
       <ul className="info-list">
         <li>
-          <i className="pi pi-check-circle" aria-hidden="true" style={{ color: 'var(--color-secondary)' }} />
-          <span>Suivez vos jeux favoris et vos emprunts.</span>
+          <i className="pi pi-check-circle" aria-hidden="true" style={{ color: 'var(--color-primary)' }} />
+          <span>Suivez votre collection et vos emprunts.</span>
         </li>
         <li>
           <i className="pi pi-check-circle" aria-hidden="true" style={{ color: 'var(--color-secondary)' }} />
-          <span>Accédez à un catalogue régulièrement mis à jour.</span>
+          <span>Explorez le catalogue de jeux de société.</span>
         </li>
         <li>
-          <i className="pi pi-check-circle" aria-hidden="true" style={{ color: 'var(--color-secondary)' }} />
-          <span>Profitez d'une interface accessible respectant les normes WCAG AA.</span>
+          <i className="pi pi-check-circle" aria-hidden="true" style={{ color: 'var(--color-accent)' }} />
+          <span>Conservez vos notes et impressions sur chaque titre.</span>
         </li>
       </ul>
     </Card>

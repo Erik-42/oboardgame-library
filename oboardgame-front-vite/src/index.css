@@ -1,4 +1,4 @@
-/* Styles globaux - Thème sombre avec palette bleu/vert/noir WCAG AA */
+/* Styles globaux — Charte O'Boardgame (navy / or / ivoire) */
 :root {
   /* Couleurs principales - Héritées de _root.scss */
   --primary-color: var(--color-primary);
@@ -64,18 +64,6 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--spacing-lg);
   padding: var(--spacing-md) 0;
-}
-
-/* Conteneur principal */
-header {
-  width: 100%;
-  z-index: var(--zindex-sticky);
-  box-shadow: var(--shadow);
-  background-color: var(--color-background);
-  padding: var(--spacing-md) 0;
-  position: sticky;
-  top: 0;
-  border-bottom: 1px solid var(--color-border);
 }
 
 /* Formulaire */
@@ -147,22 +135,9 @@ a:hover {
   text-decoration: underline;
 }
 
-/* Boutons */
-.p-button {
-  background: var(--primary-color);
-  border: 1px solid var(--primary-color);
-  color: var(--text-on-primary);
-  transition: var(--transition-base);
-}
-
-.p-button:hover {
-  background: var(--primary-color-dark);
-  border-color: var(--primary-color-dark);
-  transform: translateY(-1px);
-}
-
+/* Boutons — alignement géré dans styles/_primereact_overrides.scss */
 .p-button:focus {
-  box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 0 0.2rem rgba(212, 160, 23, 0.45);
 }
 
 /* Tableaux */
@@ -186,12 +161,6 @@ a:hover {
 
 .p-datatable .p-datatable-tbody > tr:hover {
   background: var(--color-hover);
-}
-
-main {
-  flex: 1;
-  padding: 2.5rem var(--spacing-lg) var(--spacing-lg);
-  margin-top: var(--header-height);
 }
 
 /* Utilitaires */

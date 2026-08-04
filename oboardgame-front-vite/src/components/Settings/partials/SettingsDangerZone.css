@@ -1,0 +1,25 @@
+.settings-danger {
+  padding: var(--spacing-xl) var(--spacing-lg);
+  background:
+    radial-gradient(ellipse 70% 100% at 100% 0%, rgba(155, 58, 74, 0.14), transparent 55%),
+    var(--color-surface);
+  border: 1px solid rgba(196, 92, 92, 0.35);
+  border-radius: var(--border-radius-lg);
+}
+
+.settings-danger__title {
+  margin: 0 0 var(--spacing-xs);
+  font-family: var(--font-family-secondary);
+  font-size: 1.1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-error);
+}
+
+.settings-danger__lead {
+  margin: 0 0 var(--spacing-lg);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+  max-width: 36rem;
+}

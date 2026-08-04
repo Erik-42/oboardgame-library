@@ -1,0 +1,173 @@
+.error404 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100dvh - var(--header-height) - 3rem);
+  padding: var(--spacing-xl) var(--spacing-md);
+  overflow: hidden;
+  background: var(--gradient-hero);
+}
+
+.error404__atmosphere {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(212, 160, 23, 0.14), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 85% 75%, rgba(58, 155, 155, 0.12), transparent 50%),
+    radial-gradient(ellipse 40% 35% at 10% 70%, rgba(139, 107, 181, 0.12), transparent 50%);
+  pointer-events: none;
+}
+
+.error404__glow {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  width: min(72vw, 400px);
+  height: min(72vw, 400px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 160, 23, 0.2) 0%, transparent 70%);
+  filter: blur(10px);
+  animation: error404-pulse 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.error404__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 34rem;
+  gap: var(--spacing-md);
+}
+
+.error404__code {
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: clamp(4.5rem, 14vw, 7rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 0.85;
+  letter-spacing: 0.08em;
+  color: transparent;
+  background: var(--gradient-primary);
+  background-clip: text;
+  -webkit-background-clip: text;
+  opacity: 0.9;
+  animation: error404-rise 0.7s ease-out both;
+}
+
+.error404__logo {
+  width: min(52vw, 200px);
+  height: auto;
+  margin-top: calc(var(--spacing-md) * -1);
+  border-radius: 50%;
+  box-shadow: var(--shadow-gold), var(--shadow-lg);
+  animation:
+    error404-rise 0.8s ease-out 0.08s both,
+    error404-wobble 4.5s ease-in-out 1s infinite;
+}
+
+.error404__brand {
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text);
+  animation: error404-rise 0.8s ease-out 0.15s both;
+}
+
+.error404__brand-mark {
+  color: var(--color-primary);
+}
+
+.error404__title {
+  margin: 0;
+  font-family: var(--font-family-primary);
+  font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  color: var(--color-text);
+  animation: error404-rise 0.8s ease-out 0.22s both;
+}
+
+.error404__lead {
+  margin: 0;
+  max-width: 30rem;
+  font-size: clamp(1rem, 2.2vw, 1.125rem);
+  line-height: var(--line-height-base);
+  color: var(--color-text-secondary);
+  animation: error404-rise 0.8s ease-out 0.3s both;
+}
+
+.error404__aside {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  animation: error404-rise 0.8s ease-out 0.45s both;
+}
+
+.error404__aside-link {
+  color: var(--color-primary);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.4);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.error404__aside-link:hover,
+.error404__aside-link:focus-visible {
+  color: var(--color-primary-light);
+  border-color: var(--color-primary-light);
+}
+
+@keyframes error404-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.85rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes error404-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@keyframes error404-wobble {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error404__code,
+  .error404__logo,
+  .error404__brand,
+  .error404__title,
+  .error404__lead,
+  .error404__aside {
+    animation: none;
+  }
+
+  .error404__glow {
+    animation: none;
+  }
+}

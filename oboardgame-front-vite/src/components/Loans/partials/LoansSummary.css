@@ -1,0 +1,57 @@
+.loans-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loans-summary__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: var(--spacing-md) var(--spacing-sm);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.loans-summary__item--danger {
+  border-color: rgba(196, 92, 92, 0.45);
+  background:
+    radial-gradient(ellipse 80% 100% at 50% 0%, rgba(196, 92, 92, 0.12), transparent 60%),
+    var(--color-surface);
+}
+
+.loans-summary__icon {
+  color: var(--color-secondary);
+  font-size: 1.1rem;
+}
+
+.loans-summary__item--danger .loans-summary__icon {
+  color: var(--color-error);
+}
+
+.loans-summary__value {
+  font-family: var(--font-family-secondary);
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.loans-summary__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 480px) {
+  .loans-summary {
+    grid-template-columns: 1fr;
+  }
+}

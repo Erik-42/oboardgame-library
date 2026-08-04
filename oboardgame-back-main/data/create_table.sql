@@ -31,6 +31,10 @@ CREATE TABLE "boardgame" (
     time INT NOT NULL,
     age INT NOT NULL,
     type game_type NOT NULL,
+    bgg_id INT UNIQUE,
+    description TEXT,
+    image TEXT,
+    thumbnail TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE
 );

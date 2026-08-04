@@ -22,7 +22,9 @@ export const addGameToLibrary = createAsyncThunk(
             const response = await api.addGameToLibrary(gameData);
             return response.data; // Retourne { data: {...}, status: 'success', message: '...' }
         } catch (error) {
-            return rejectWithValue(error.response?.data || error.message);
+            return rejectWithValue(
+                error.response?.data || { message: error.message || 'Erreur' }
+            );
         }
     }
 );
@@ -39,7 +41,9 @@ export const updateGameInLibrary = createAsyncThunk(
             });
             return response.data;
         } catch (error) {
-            return rejectWithValue(error.response?.data || error.message);
+            return rejectWithValue(
+                error.response?.data || { message: error.message || 'Erreur' }
+            );
         }
     }
 );
@@ -53,7 +57,9 @@ export const removeGameFromLibrary = createAsyncThunk(
             // Retourne l'ID pour le supprimer du state et la réponse complète
             return { id, response: response?.data };
         } catch (error) {
-            return rejectWithValue(error.response?.data || error.message);
+            return rejectWithValue(
+                error.response?.data || { message: error.message || 'Erreur' }
+            );
         }
     }
 );

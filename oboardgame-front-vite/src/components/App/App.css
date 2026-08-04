@@ -1,20 +1,31 @@
 .app {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   overflow: hidden;
+  background-color: var(--color-background);
 }
 
 .app__main {
-  flex-grow: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding: 1rem;
-  margin-top: 4rem;
+  margin-top: var(--header-height, 4rem);
+  padding: var(--spacing-lg) var(--spacing-md);
+  background-color: var(--color-background);
 }
 
 .app__loading {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@media (min-width: 768px) {
+  .app__main {
+    padding: var(--spacing-lg);
+  }
 }

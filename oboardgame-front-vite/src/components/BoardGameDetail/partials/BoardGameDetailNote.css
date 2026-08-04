@@ -1,0 +1,92 @@
+.boardgame-detail-note {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.boardgame-detail-note__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.boardgame-detail-note__title {
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.boardgame-detail-note__score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: 1.35rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+
+.boardgame-detail-note__score .pi {
+  color: var(--color-primary);
+  font-size: 0.95rem;
+}
+
+.boardgame-detail-note__score-max {
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.boardgame-detail-note__lead,
+.boardgame-detail-note__current {
+  margin: 0 0 var(--spacing-md);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.boardgame-detail-note__current {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  color: var(--color-text);
+}
+
+.boardgame-detail-note__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.boardgame-detail-note__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.boardgame-detail-note__label {
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.boardgame-detail-note__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.boardgame-detail-note__actions .p-button .p-button-label {
+  white-space: nowrap;
+}

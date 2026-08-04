@@ -34,6 +34,23 @@ const Boardgame = db.define(
             type: DataTypes.ENUM("Dés", "Cartes", "Plateau"),
             allowNull: false,
         },
+        bgg_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            unique: true,
+        },
+        description: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        image: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
+        thumbnail: {
+            type: DataTypes.TEXT,
+            allowNull: true,
+        },
         created_at: {
             field: "created_at",
             type: DataTypes.DATE,

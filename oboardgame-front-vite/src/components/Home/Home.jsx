@@ -1,62 +1,55 @@
 import React from 'react';
 import HomeHero from './partials/HomeHero';
-import FeatureCard from './partials/FeatureCard';
+import HomePillar from './partials/HomePillar';
+import './Home.css';
 
-const features = [
+const pillars = [
   {
-    title: "Votre bibliothèque",
-    description: "Découvrez et gérez votre collection personnelle de jeux de société. Ajoutez des jeux, notez-les et suivez vos parties.",
-    linkTo: "/library",
-    icon: "pi pi-book",
-    buttonLabel: "Accéder à la bibliothèque"
+    title: 'Collection',
+    description:
+      'Centralisez vos jeux, suivez ce que vous possédez et organisez votre ludothèque.',
+    linkTo: '/library',
+    icon: 'pi pi-box',
+    variant: 'gold',
   },
   {
-    title: "Découvrir des jeux",
-    description: "Explorez notre base de données de jeux de société. Trouvez de nouveaux jeux à essayer et à ajouter à votre collection.",
-    linkTo: "/boardgames",
-    icon: "pi pi-search",
-    buttonLabel: "Explorer les jeux"
+    title: 'Prêts',
+    description:
+      'Notez à qui part un jeu et quand il revient — fini les boîtes perdues chez les amis.',
+    linkTo: '/prets',
+    icon: 'pi pi-users',
+    variant: 'teal',
   },
   {
-    title: "Rechercher",
-    description: "Recherchez des jeux par nom, éditeur, durée ou nombre de joueurs. Trouvez le jeu parfait pour votre soirée jeux.",
-    linkTo: "/search",
-    icon: "pi pi-search",
-    buttonLabel: "Rechercher"
-  }
+    title: 'Notations',
+    description:
+      'Gardez vos impressions et notes sur chaque titre pour mieux choisir la prochaine partie.',
+    linkTo: '/library',
+    icon: 'pi pi-star',
+    variant: 'purple',
+  },
 ];
 
-const Home = () => {
-  return (
-    <div className="home-page">
-      <div className="grid">
-        <HomeHero />
-        {features.map(feature => (
-          <FeatureCard 
-            key={feature.title} 
-            title={feature.title} 
-            description={feature.description} 
-            linkTo={feature.linkTo} 
-            icon={feature.icon} 
-            buttonLabel={feature.buttonLabel} 
-          />
-        ))}
+const Home = () => (
+  <div className="home">
+    <HomeHero />
+
+    <section className="home__pillars" aria-labelledby="home-pillars-title">
+      <div className="home__pillars-inner">
+        <h2 id="home-pillars-title" className="home__pillars-title">
+          Trois piliers, une ludothèque
+        </h2>
+        <p className="home__pillars-lead">
+          Les mêmes engagements que sur notre emblème — accessibles en un clic.
+        </p>
+        <div className="home__pillars-grid">
+          {pillars.map((pillar) => (
+            <HomePillar key={pillar.title} {...pillar} />
+          ))}
+        </div>
       </div>
-      <style jsx="true">{`
-        .home-page {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          height: 100%; /* Prend 100% de la hauteur du parent (.app-main) */
-        }
-        .grid {
-          width: 100%;
-          max-width: var(--container-max-width);
-        }
-      `}</style>
-    </div>
-  );
-};
+    </section>
+  </div>
+);
 
 export default Home;

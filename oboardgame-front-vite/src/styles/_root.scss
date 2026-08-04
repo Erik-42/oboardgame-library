@@ -1,18 +1,18 @@
 // ==========================================================================
-// ROOT VARIABLES
-// Fichier centralisé des variables de style avec palette WCAG AA
+// ROOT VARIABLES — Charte O'Boardgame Library (logo)
+// Navy · or · ivoire · accents teal / pourpre
 // ==========================================================================
 
 // --------------------------------------------------------------------------
-// 1. Polices de caractères
+// 1. Polices
 // --------------------------------------------------------------------------
-$font-family-primary: 'Raleway', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-$font-family-secondary: 'Montserrat', $font-family-primary;
+$font-family-primary: 'Outfit', 'Segoe UI', sans-serif;
+$font-family-secondary: 'Montserrat', 'Outfit', sans-serif;
 $font-family-mono: 'Courier New', Courier, monospace;
 
-$font-size-base: 1rem; // 16px
-$font-size-sm: 0.875rem; // 14px
-$font-size-lg: 1.125rem; // 18px
+$font-size-base: 1rem;
+$font-size-sm: 0.875rem;
+$font-size-lg: 1.125rem;
 
 $font-weight-light: 300;
 $font-weight-regular: 400;
@@ -20,96 +20,103 @@ $font-weight-medium: 500;
 $font-weight-semibold: 600;
 $font-weight-bold: 700;
 
-$line-height-base: 1.5;
-$line-height-heading: 1.2;
+$line-height-base: 1.55;
+$line-height-heading: 1.15;
 
 // --------------------------------------------------------------------------
-// 2. Palette de couleurs WCAG AA (bleu/vert/noir)
+// 2. Palette issue du logo
 // --------------------------------------------------------------------------
 
-// Couleurs principales - Palette bleu/vert/noir
-$color-primary: #3B82F6;        // Bleu accessible (5.9:1 avec blanc)
-$color-primary-dark: #1E40AF;   // Bleu foncé
-$color-primary-light: #60A5FA;  // Bleu clair
+// Or (accent marque — lettre O', LIBRARY, icônes Collection/Prêts)
+$color-primary: #D4A017;
+$color-primary-dark: #A67C0F;
+$color-primary-light: #E8C14A;
 
-// Couleurs secondaires - Vert pour les succès
-$color-secondary: #10B981;      // Vert accessible (4.8:1 avec blanc)
-$color-secondary-dark: #047857; // Vert foncé
-$color-secondary-light: #34D399; // Vert clair
+// Teal (boîtes / dé)
+$color-secondary: #3A9B9B;
+$color-secondary-dark: #2A7474;
+$color-secondary-light: #5BB8B8;
 
-// Couleurs de texte - Contraste WCAG AA
-$color-text: #F8FAFC;           // Blanc presque pur (excellent contraste)
-$color-text-secondary: #CBD5E1; // Gris bleu clair (5.9:1 minimum)
-$color-text-muted: #94A3B8;     // Gris plus foncé (7.1:1 minimum)
-$color-text-on-primary: #FFFFFF; // Blanc pur pour texte sur fond coloré
-$color-text-on-dark: #FFFFFF;   // Blanc pur pour texte sur fond sombre
-$color-text-on-light: #0F172A;  // Bleu ardoise très foncé
+// Pourpre (Notations)
+$color-accent: #8B6BB5;
+$color-accent-dark: #6B4F8F;
+$color-accent-light: #A88FD0;
 
-// Arrière-plans - Palette sombre WCAG AA
-$color-background: #0D1117;     // Presque noir, nuance bleutée
-$color-surface: #161B22;        // Gris foncé, nuance bleutée
-$color-card: #21262D;           // Gris moyen, nuance bleutée
-$color-hover: #475569;          // Bleu gris plus clair pour hover
+// Rouge profond (jetons / boîtes)
+$color-crimson: #9B3A4A;
 
-// Couleurs d'état - Respectant WCAG AA
-$color-success: #10B981;        // Vert succès (4.8:1 avec blanc)
-$color-warning: #F59E0B;        // Orange avertissement (4.5:1 avec blanc)
-$color-error: #EF4444;          // Rouge erreur (5.7:1 avec blanc)
-$color-info: #3B82F6;           // Bleu info (5.9:1 avec blanc)
+// Texte
+$color-text: #F5F0E6;           // ivoire logo
+$color-text-secondary: #C9C2B4;
+$color-text-muted: #8F8878;
+$color-text-on-primary: #0A1628;
+$color-text-on-dark: #F5F0E6;
+$color-text-on-light: #0A1628;
 
-// Bordures - Contraste suffisant
-$color-border: #475569;         // Gris bleu (5.9:1 avec fond sombre)
-$color-border-light: #64748B;   // Gris bleu plus clair (4.5:1 avec fond sombre)
+// Fonds navy
+$color-background: #0A1628;
+$color-surface: #12233A;
+$color-card: #1A2F4A;
+$color-hover: #243B57;
 
-// Dégradés - Palette harmonieuse
-$gradient-primary: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
-$gradient-success: linear-gradient(135deg, #10B981 0%, #34D399 100%);
-$gradient-error: linear-gradient(135deg, #EF4444 0%, #F87171 100%);
+// États
+$color-success: #3A9B9B;
+$color-warning: #D4A017;
+$color-error: #C45C5C;
+$color-info: #5BB8B8;
+
+// Bordures
+$color-border: #2E4663;
+$color-border-light: #3D5A7A;
+
+// Dégradés atmosphère
+$gradient-primary: linear-gradient(135deg, #D4A017 0%, #E8C14A 55%, #3A9B9B 100%);
+$gradient-hero: linear-gradient(165deg, #0A1628 0%, #12233A 42%, #1A2F4A 78%, #0A1628 100%);
+$gradient-success: linear-gradient(135deg, #2A7474 0%, #5BB8B8 100%);
+$gradient-error: linear-gradient(135deg, #9B3A4A 0%, #C45C5C 100%);
 
 // --------------------------------------------------------------------------
 // 3. Espacements et dimensions
 // --------------------------------------------------------------------------
-$spacing-unit: 1rem; // 16px
-$spacing-xxs: $spacing-unit * 0.25; // 4px
-$spacing-xs: $spacing-unit * 0.5;   // 8px
-$spacing-sm: $spacing-unit * 0.75;  // 12px
-$spacing-md: $spacing-unit;         // 16px
-$spacing-lg: $spacing-unit * 1.5;   // 24px
-$spacing-xl: $spacing-unit * 2;     // 32px
-$spacing-xxl: $spacing-unit * 3;    // 48px
+$spacing-unit: 1rem;
+$spacing-xxs: $spacing-unit * 0.25;
+$spacing-xs: $spacing-unit * 0.5;
+$spacing-sm: $spacing-unit * 0.75;
+$spacing-md: $spacing-unit;
+$spacing-lg: $spacing-unit * 1.5;
+$spacing-xl: $spacing-unit * 2;
+$spacing-xxl: $spacing-unit * 3;
 
-// Rayons de bordure
 $border-radius-sm: 4px;
-$border-radius: 6px;
-$border-radius-lg: 8px;
-$border-radius-xl: 12px;
+$border-radius: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 20px;
 $border-radius-pill: 9999px;
 
-// Hauteurs
 $header-height: 64px;
 $footer-height: 60px;
 
-// Largeurs
-$container-max-width: 1200px;
+$container-max-width: 1120px;
 $container-padding: $spacing-md;
 
 // --------------------------------------------------------------------------
 // 4. Ombres
 // --------------------------------------------------------------------------
-$shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.3);
-$shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.4), 0 2px 4px -1px rgba(15, 23, 42, 0.3);
-$shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.4), 0 4px 6px -2px rgba(15, 23, 42, 0.3);
-$shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.4), 0 10px 10px -5px rgba(15, 23, 42, 0.2);
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+$shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+$shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+$shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.45);
+$shadow-gold: 0 0 40px rgba(212, 160, 23, 0.18);
 
 // --------------------------------------------------------------------------
-// 5. Transitions et animations
+// 5. Transitions
 // --------------------------------------------------------------------------
-$transition-base: all 0.2s ease-in-out;
-$transition-fade: opacity 0.15s ease-in-out;
+$transition-base: all 0.25s ease;
+$transition-fade: opacity 0.35s ease;
 $transition-collapse: height 0.35s ease;
 
 // --------------------------------------------------------------------------
-// 6. Points de rupture (breakpoints)
+// 6. Breakpoints
 // --------------------------------------------------------------------------
 $breakpoint-xs: 0;
 $breakpoint-sm: 576px;
@@ -130,30 +137,39 @@ $zindex-popover: 1060;
 $zindex-tooltip: 1070;
 
 // --------------------------------------------------------------------------
-// 8. Exporter les variables CSS personnalisées
+// 8. Export CSS custom properties
 // --------------------------------------------------------------------------
 :root {
-  // Polices
   --font-family-primary: #{$font-family-primary};
   --font-family-secondary: #{$font-family-secondary};
   --font-family-mono: #{$font-family-mono};
 
-  // Tailles de police
   --font-size-base: #{$font-size-base};
   --font-size-sm: #{$font-size-sm};
   --font-size-lg: #{$font-size-lg};
 
-  // Couleurs principales
+  --font-weight-light: #{$font-weight-light};
+  --font-weight-regular: #{$font-weight-regular};
+  --font-weight-medium: #{$font-weight-medium};
+  --font-weight-semibold: #{$font-weight-semibold};
+  --font-weight-bold: #{$font-weight-bold};
+
+  --line-height-base: #{$line-height-base};
+  --line-height-heading: #{$line-height-heading};
+
   --color-primary: #{$color-primary};
   --color-primary-dark: #{$color-primary-dark};
   --color-primary-light: #{$color-primary-light};
 
-  // Couleurs secondaires
   --color-secondary: #{$color-secondary};
   --color-secondary-dark: #{$color-secondary-dark};
   --color-secondary-light: #{$color-secondary-light};
 
-  // Couleurs de texte
+  --color-accent: #{$color-accent};
+  --color-accent-dark: #{$color-accent-dark};
+  --color-accent-light: #{$color-accent-light};
+  --color-crimson: #{$color-crimson};
+
   --color-text: #{$color-text};
   --color-text-secondary: #{$color-text-secondary};
   --color-text-muted: #{$color-text-muted};
@@ -161,28 +177,24 @@ $zindex-tooltip: 1070;
   --color-text-on-dark: #{$color-text-on-dark};
   --color-text-on-light: #{$color-text-on-light};
 
-  // Arrière-plans
   --color-background: #{$color-background};
   --color-surface: #{$color-surface};
   --color-card: #{$color-card};
   --color-hover: #{$color-hover};
 
-  // Couleurs d'état
   --color-success: #{$color-success};
   --color-warning: #{$color-warning};
   --color-error: #{$color-error};
   --color-info: #{$color-info};
 
-  // Bordures
   --color-border: #{$color-border};
   --color-border-light: #{$color-border-light};
 
-  // Dégradés
   --gradient-primary: #{$gradient-primary};
+  --gradient-hero: #{$gradient-hero};
   --gradient-success: #{$gradient-success};
   --gradient-error: #{$gradient-error};
 
-  // Espacements
   --spacing-xxs: #{$spacing-xxs};
   --spacing-xs: #{$spacing-xs};
   --spacing-sm: #{$spacing-sm};
@@ -191,40 +203,34 @@ $zindex-tooltip: 1070;
   --spacing-xl: #{$spacing-xl};
   --spacing-xxl: #{$spacing-xxl};
 
-  // Rayons de bordure
   --border-radius-sm: #{$border-radius-sm};
   --border-radius: #{$border-radius};
   --border-radius-lg: #{$border-radius-lg};
   --border-radius-xl: #{$border-radius-xl};
   --border-radius-pill: #{$border-radius-pill};
 
-  // Hauteurs
   --header-height: #{$header-height};
   --footer-height: #{$footer-height};
 
-  // Largeurs
   --container-max-width: #{$container-max-width};
   --container-padding: #{$container-padding};
 
-  // Ombres
   --shadow-sm: #{$shadow-sm};
   --shadow: #{$shadow};
   --shadow-md: #{$shadow-md};
   --shadow-lg: #{$shadow-lg};
+  --shadow-gold: #{$shadow-gold};
 
-  // Transitions
   --transition-base: #{$transition-base};
   --transition-fade: #{$transition-fade};
   --transition-collapse: #{$transition-collapse};
 
-  // Points de rupture
   --breakpoint-sm: #{$breakpoint-sm};
   --breakpoint-md: #{$breakpoint-md};
   --breakpoint-lg: #{$breakpoint-lg};
   --breakpoint-xl: #{$breakpoint-xl};
   --breakpoint-xxl: #{$breakpoint-xxl};
 
-  // Z-index
   --zindex-dropdown: #{$zindex-dropdown};
   --zindex-sticky: #{$zindex-sticky};
   --zindex-fixed: #{$zindex-fixed};

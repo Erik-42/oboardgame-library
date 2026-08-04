@@ -1,0 +1,96 @@
+.boardgame-detail-status {
+  padding: var(--spacing-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+}
+
+.boardgame-detail-status__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.boardgame-detail-status__title {
+  margin: 0;
+  font-family: var(--font-family-secondary);
+  font-size: 0.95rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.boardgame-detail-status__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-family-secondary);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-on-primary);
+  background: var(--color-primary);
+}
+
+.boardgame-detail-status__badge--souhaité {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.boardgame-detail-status__badge--emprunté {
+  background: var(--color-secondary);
+  color: var(--color-text-on-dark);
+}
+
+.boardgame-detail-status__badge--joué {
+  background: var(--color-crimson);
+  color: #fff;
+}
+
+.boardgame-detail-status__lead {
+  margin: 0 0 var(--spacing-md);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.boardgame-detail-status__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+}
+
+.boardgame-detail-status__label {
+  font-family: var(--font-family-secondary);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.boardgame-detail-status__loan {
+  margin: 0 0 var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.boardgame-detail-status__loan strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.boardgame-detail-status__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.boardgame-detail-status__actions .p-button .p-button-label {
+  white-space: nowrap;
+}

@@ -11,7 +11,10 @@ const BoardGameList = ({ games, onAdded }) => {
   return (
     <div className="boardgame-list">
       {games.map((game) => (
-        <div key={game.id} className="boardgame-list__item">
+        <div
+          key={game.id || `bgg-${game.bgg_id}` || game.name}
+          className="boardgame-list__item"
+        >
           <BoardGameCard game={game} onAdded={onAdded} />
         </div>
       ))}
@@ -22,7 +25,8 @@ const BoardGameList = ({ games, onAdded }) => {
 BoardGameList.propTypes = {
   games: PropTypes.arrayOf(
     PropTypes.shape({
-      id: PropTypes.number.isRequired,
+      id: PropTypes.number,
+      bgg_id: PropTypes.number,
       name: PropTypes.string.isRequired,
     })
   ).isRequired,

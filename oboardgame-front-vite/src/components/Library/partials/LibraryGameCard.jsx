@@ -1,98 +1,89 @@
 import React from 'react';
-import { Card } from 'primereact/card';
-import { Button } from 'primereact/button';
-import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { useNavigate } from 'react-router-dom';
+import { Button } from 'primereact/button';
+import GameRating from './GameRating';
+import { getBoardgameDetailPath } from '../../../services/api';
+import './LibraryGameCard.css';
+
+const getPlaceholderSvg = (text) =>
+  `data:image/svg+xml;utf8,<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100%" height="100%" fill="%231A2F4A"/>
+    <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="%238F8878">
+      ${encodeURIComponent(text || 'Image non disponible')}
+    </text>
+  </svg>`;
 
 const LibraryGameCard = ({
-  game = {
-    id: 0,
-    name: '',
-    description: '',
-    players: '',
-    playtime: '',
-    image: ''
-  }
+  game = {},
+  rating = null,
+  comment = null,
+  status = null,
 }) => {
   const navigate = useNavigate();
-
-  // Fonction pour générer un SVG de placeholder
-  const getPlaceholderSvg = (text) => {
-    return `data:image/svg+xml;utf8,<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="100%" height="100%" fill="%23f0f0f0"/>
-      <text x="50%" y="50%" font-family="Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="%23666">
-        ${text || 'Image non disponible'}
-      </text>
-    </svg>`;
-  };
-
-  // Valeurs par défaut pour les propriétés manquantes
-  const gameData = {
-    id: game.id || 0,
-    name: game.name || 'Jeu sans nom',
-    description: game.description || 'Aucune description disponible',
-    players: game.players || '1-4',
-    playtime: game.playtime || '30-60 min',
-    image: game.image || getPlaceholderSvg('Jeu sans image'),
-  };
-
-  const navigateToGame = (gameId) => {
-    if (gameId) {
-      navigate(`/boardgames/${gameId}`);
-    }
-  };
-
-  const header = (
-    <div className="flex justify-content-center p-3">
-      <img 
-        src={gameData.image} 
-        alt={gameData.name} 
-        className="shadow-2 border-round" 
-        style={{ maxWidth: '200px', maxHeight: '200px', objectFit: 'contain' }}
-        onError={(e) => {
-          e.target.onerror = null; // Évite les boucles d'erreur
-          e.target.src = getPlaceholderSvg('Image non disponible');
-        }}
-      />
-    </div>
-  );
-
-  const footer = (
-    <div className="flex justify-content-end gap-2">
-      <Button 
-        label="Voir détails" 
-        icon="pi pi-search" 
-        className="p-button-outlined"
-        onClick={() => navigateToGame(gameData.id)}
-        disabled={!gameData.id}
-      />
-    </div>
-  );
+  const name = game.name || 'Jeu sans nom';
+  const description =
+    game.description || 'Aucune description disponible';
+  const players = game.players || '1-4';
+  const playtime = game.playtime || '30-60 min';
+  const image = game.image || game.thumbnail || getPlaceholderSvg('Jeu sans image');
+  const detailPath = getBoardgameDetailPath(game);
 
   return (
-    <Card 
-      title={gameData.name}
-      subTitle={`${gameData.players} joueurs • ${gameData.playtime}`}
-      className="h-full flex flex-column"
-      header={header}
-      footer={footer}
-    >
-      <p className="m-0 mt-2">{gameData.description}</p>
-    </Card>
+    <article className="library-game-card">
+      <div className="library-game-card__media">
+        <img
+          className="library-game-card__image"
+          src={image}
+          alt=""
+          loading="lazy"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = getPlaceholderSvg('Image non disponible');
+          }}
+        />
+        {status ? (
+          <span className="library-game-card__status">{status}</span>
+        ) : null}
+      </div>
+
+      <div className="library-game-card__body">
+        <h3 className="library-game-card__title">{name}</h3>
+        <p className="library-game-card__meta">
+          {players} joueurs · {playtime}
+        </p>
+        <p className="library-game-card__description">{description}</p>
+        <GameRating rating={rating} comment={comment} />
+      </div>
+
+      <div className="library-game-card__actions">
+        <Button
+          type="button"
+          label="Détails"
+          icon="pi pi-info-circle"
+          className="p-button-sm p-button-outlined"
+          disabled={!detailPath}
+          onClick={() => detailPath && navigate(detailPath)}
+        />
+      </div>
+    </article>
   );
 };
 
 LibraryGameCard.propTypes = {
   game: PropTypes.shape({
     id: PropTypes.number,
+    bgg_id: PropTypes.number,
     name: PropTypes.string,
     description: PropTypes.string,
     players: PropTypes.string,
     playtime: PropTypes.string,
     image: PropTypes.string,
-  })
+    thumbnail: PropTypes.string,
+  }),
+  rating: PropTypes.number,
+  comment: PropTypes.string,
+  status: PropTypes.string,
 };
-
-// Les valeurs par défaut sont maintenant définies dans la signature de la fonction
 
 export default LibraryGameCard;

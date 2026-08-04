@@ -4,6 +4,7 @@ import {
   registerUser,
   logoutUser,
   checkAuth,
+  deleteAccountUser,
 } from '../actions/user_actions';
 
 const initialState = {
@@ -51,9 +52,24 @@ const userReducer = createReducer(initialState, (builder) => {
       state.message = 'Déconnexion réussie.';
       state.error = null;
     })
+    .addCase(deleteAccountUser.fulfilled, (state, action) => {
+      state.logged = false;
+      state.user = null;
+      state.loading = false;
+      state.message = action.payload?.message || 'Compte supprimé.';
+      state.error = null;
+    })
+    .addCase(checkAuth.pending, (state) => {
+      if (!state.user && !state.logged) {
+        state.loading = true;
+      }
+      state.error = null;
+    })
     .addMatcher(
       (action) =>
-        action.type.startsWith('user/') && action.type.endsWith('/pending'),
+        action.type.startsWith('user/') &&
+        action.type.endsWith('/pending') &&
+        action.type !== 'user/checkAuth/pending',
       (state) => {
         state.loading = true;
         state.error = null;

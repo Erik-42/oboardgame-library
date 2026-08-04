@@ -18,6 +18,10 @@ import ForgotPassword from '../Login/ForgotPassword/ForgotPassword.jsx';
 import ResetPassword from '../Login/UpdatePassword/ResetPassword.jsx';
 import Settings from '../Settings/Settings.jsx';
 import RandomGame from '../RandomGame/RandomGame.jsx';
+import Loans from '../Loans/Loans.jsx';
+import BoardGameDetail from '../BoardGameDetail/BoardGameDetail.jsx';
+import { ConfirmDialog } from 'primereact/confirmdialog';
+import 'primereact/resources/themes/lara-dark-amber/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
@@ -62,10 +66,13 @@ function App() {
     <div className="app">
       <InstallPWA />
       <Header />
+      <ConfirmDialog />
       <main className="app__main">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/boardgames" element={<BoardGames />} />
+          <Route path="/boardgames/bgg/:bggId" element={<BoardGameDetail />} />
+          <Route path="/boardgames/:id" element={<BoardGameDetail />} />
           <Route path="/search" element={<Search />} />
           <Route path="/about" element={<About />} />
           <Route path="/login" element={<LoginPage />} />
@@ -90,6 +97,14 @@ function App() {
             element={
               <PrivateRoute>
                 <Library />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/prets"
+            element={
+              <PrivateRoute>
+                <Loans />
               </PrivateRoute>
             }
           />
