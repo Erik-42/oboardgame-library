@@ -21,7 +21,7 @@ const RegisterCard = ({ className = '' }) => {
       />
       <div className="help-box" role="note">
         <i className="pi pi-info-circle" aria-hidden="true" />
-        <span>Besoin d&apos;aide ? Contactez-nous à support@oboardgame.fr.</span>
+        <span>Besoin d&apos;aide ? Contactez-nous à contact@basillecorp.dev.</span>
       </div>
     </Card>
   );
