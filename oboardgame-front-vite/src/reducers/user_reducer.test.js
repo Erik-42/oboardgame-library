@@ -38,6 +38,24 @@ describe('userReducer', () => {
     expect(next.loading).toBe(false);
   });
 
+  test('checkAuth.fulfilled sans user laisse déconnecté', () => {
+    const prev = {
+      logged: false,
+      user: null,
+      loading: true,
+      error: null,
+      message: null,
+    };
+    const next = userReducer(
+      prev,
+      checkAuth.fulfilled({ user: null }, 'req-null', undefined)
+    );
+
+    expect(next.logged).toBe(false);
+    expect(next.user).toBeNull();
+    expect(next.loading).toBe(false);
+  });
+
   test('checkAuth.rejected déconnecte sans bloquer', () => {
     const prev = {
       logged: true,

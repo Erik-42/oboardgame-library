@@ -7,6 +7,7 @@ import { Message } from 'primereact/message';
 import { classNames } from 'primereact/utils';
 import { Divider } from 'primereact/divider';
 import { useNavigate } from 'react-router-dom';
+import * as api from '../../services/api';
 
 const ContactPage = () => {
   const navigate = useNavigate();
@@ -59,12 +60,7 @@ const ContactPage = () => {
     setLoading(true);
     
     try {
-      // Simuler un envoi de formulaire
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Ici, vous pourriez ajouter l'appel à votre API
-      // await api.sendContactForm(formData);
-      
+      await api.sendContactForm(formData);
       setSubmitted(true);
       setFormData({
         name: '',
@@ -74,6 +70,11 @@ const ContactPage = () => {
       });
     } catch (error) {
       console.error('Erreur lors de l\'envoi du formulaire:', error);
+      setFormErrors({
+        message:
+          error.response?.data?.message ||
+          "Impossible d'envoyer le message pour le moment.",
+      });
     } finally {
       setLoading(false);
     }

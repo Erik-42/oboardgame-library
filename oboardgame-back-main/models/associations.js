@@ -2,30 +2,28 @@ const User = require('./userModel');
 const Boardgame = require('./boardgameModel');
 const UserLibrary = require('./userLibraryModel');
 const PasswordResetToken = require('./passwordResetToken');
+const Note = require('./noteModel');
 
-// Relation: Un utilisateur a plusieurs entrées dans la bibliothèque (un jeu par entrée)
 User.hasMany(UserLibrary, {
     foreignKey: 'user_id',
     as: 'libraryEntries',
-    onDelete: 'CASCADE' // Si un utilisateur est supprimé, ses entrées de bibliothèque le sont aussi
+    onDelete: 'CASCADE'
 });
 UserLibrary.belongsTo(User, {
     foreignKey: 'user_id',
     as: 'user'
 });
 
-// Relation: Un jeu peut être dans plusieurs bibliothèques
 Boardgame.hasMany(UserLibrary, {
     foreignKey: 'boardgame_id',
     as: 'userLibraries',
-    onDelete: 'CASCADE' // Si un jeu est supprimé, il est retiré de toutes les bibliothèques
+    onDelete: 'CASCADE'
 });
 UserLibrary.belongsTo(Boardgame, {
     foreignKey: 'boardgame_id',
     as: 'boardgame'
 });
 
-// Relation entre User et PasswordResetToken
 User.hasMany(PasswordResetToken, {
     foreignKey: 'user_id',
     as: 'passwordResetTokens',
@@ -36,10 +34,29 @@ PasswordResetToken.belongsTo(User, {
     as: 'user',
 });
 
-// Exporter tous les modèles pour qu'ils soient disponibles dans l'application
-module.exports = { 
-    User, 
-    Boardgame, 
-    UserLibrary, 
-    PasswordResetToken 
+User.hasMany(Note, {
+    foreignKey: 'user_id',
+    as: 'notes',
+    onDelete: 'CASCADE',
+});
+Note.belongsTo(User, {
+    foreignKey: 'user_id',
+    as: 'user',
+});
+Boardgame.hasMany(Note, {
+    foreignKey: 'boardgame_id',
+    as: 'notes',
+    onDelete: 'CASCADE',
+});
+Note.belongsTo(Boardgame, {
+    foreignKey: 'boardgame_id',
+    as: 'boardgame',
+});
+
+module.exports = {
+    User,
+    Boardgame,
+    UserLibrary,
+    PasswordResetToken,
+    Note,
 };

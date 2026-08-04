@@ -25,9 +25,14 @@ const userReducer = createReducer(initialState, (builder) => {
     })
     .addCase(checkAuth.fulfilled, (state, action) => {
       state.loading = false;
-      state.logged = true;
-      state.user = action.payload.user;
       state.error = null;
+      if (action.payload?.user) {
+        state.logged = true;
+        state.user = action.payload.user;
+      } else {
+        state.logged = false;
+        state.user = null;
+      }
     })
     .addCase(checkAuth.rejected, (state) => {
       state.loading = false;

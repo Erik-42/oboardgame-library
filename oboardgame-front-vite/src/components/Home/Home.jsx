@@ -27,8 +27,6 @@ const features = [
 ];
 
 const Home = () => {
-  console.log('Composant Home rendu');
-
   return (
     <div className="home-page">
       <div className="grid">

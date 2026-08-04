@@ -31,14 +31,21 @@ ON CONFLICT (id) DO UPDATE SET
   age = EXCLUDED.age,
   type = EXCLUDED.type;
 
-INSERT INTO "user_library" (user_id, boardgame_id, status, created_at, updated_at) VALUES
-(1, 1, 'possédé', NOW(), NOW()),
-(1, 2, 'souhaité', NOW(), NOW()),
-(1, 3, 'joué', NOW(), NOW()),
-(1, 11, 'possédé', NOW(), NOW()),
-(1, 12, 'possédé', NOW(), NOW())
+INSERT INTO "user_library" (user_id, boardgame_id, status, borrower_name, borrowed_at, return_at, created_at, updated_at) VALUES
+(1, 1, 'possédé', NULL, NULL, NULL, NOW(), NOW()),
+(1, 2, 'souhaité', NULL, NULL, NULL, NOW(), NOW()),
+(1, 3, 'joué', NULL, NULL, NULL, NOW(), NOW()),
+(1, 11, 'possédé', NULL, NULL, NULL, NOW(), NOW()),
+(1, 12, 'possédé', NULL, NULL, NULL, NOW(), NOW()),
+(1, 8, 'emprunté', 'Alice', NOW(), NOW() + INTERVAL '7 days', NOW(), NOW())
+ON CONFLICT (user_id, boardgame_id) DO NOTHING;
+
+INSERT INTO "note" (user_id, boardgame_id, rating, comment, created_at, updated_at) VALUES
+(1, 11, 8, 'Excellent jeu de colonisation', NOW(), NOW()),
+(1, 12, 9, 'Rapide et très beau', NOW(), NOW())
 ON CONFLICT (user_id, boardgame_id) DO NOTHING;
 
 SELECT setval(pg_get_serial_sequence('"user"', 'id'), COALESCE((SELECT MAX(id) FROM "user"), 1));
 SELECT setval(pg_get_serial_sequence('boardgame', 'id'), COALESCE((SELECT MAX(id) FROM boardgame), 1));
 SELECT setval(pg_get_serial_sequence('user_library', 'id'), COALESCE((SELECT MAX(id) FROM user_library), 1));
+SELECT setval(pg_get_serial_sequence('note', 'id'), COALESCE((SELECT MAX(id) FROM note), 1));

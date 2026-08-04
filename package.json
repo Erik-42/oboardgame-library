@@ -1,0 +1,17 @@
+{
+  "name": "oboardgame-library",
+  "private": true,
+  "description": "Monorepo O'Boardgame Library (API Express + front Vite)",
+  "engines": {
+    "node": ">=20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev:back": "npm run dev --prefix oboardgame-back-main",
+    "dev:front": "npm run dev --prefix oboardgame-front-vite",
+    "test": "npm test --prefix oboardgame-back-main && npm test --prefix oboardgame-front-vite",
+    "test:back": "npm test --prefix oboardgame-back-main",
+    "test:front": "npm test --prefix oboardgame-front-vite",
+    "resetDB": "npm run resetDB --prefix oboardgame-back-main",
+    "validate:phase1": "npm run validate:phase1 --prefix oboardgame-back-main"
+  }
+}

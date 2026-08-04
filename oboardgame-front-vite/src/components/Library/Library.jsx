@@ -20,6 +20,8 @@ import { MultiSelect } from 'primereact/multiselect';
 import { InputSwitch } from 'primereact/inputswitch';
 import { Slider } from 'primereact/slider';
 import { Divider } from 'primereact/divider';
+import { InputTextarea } from 'primereact/inputtextarea';
+import * as api from '../../services/api';
 
 const Library = () => {
   const dispatch = useDispatch();
@@ -37,6 +39,9 @@ const Library = () => {
     age: 8,
     type: 'Plateau',
     status: 'possédé',
+    borrower_name: '',
+    rating: 5,
+    comment: '',
     image: ''
   });
   
@@ -210,6 +215,9 @@ const Library = () => {
       age: 8,
       type: 'Plateau',
       status: 'possédé',
+      borrower_name: '',
+      rating: 5,
+      comment: '',
       image: '',
     });
     setEditingGame(null);
@@ -225,8 +233,20 @@ const Library = () => {
     setIsSubmitting(false); // Reset submission state
   };
 
-  const openEditDialog = (game) => {
+  const openEditDialog = async (game) => {
     setEditingGame(game.id);
+    let rating = 5;
+    let comment = '';
+    try {
+      const boardgameId = game.boardgame?.id || game.boardgame_id;
+      if (boardgameId) {
+        const { data } = await api.getNoteForGame(boardgameId);
+        rating = data?.data?.rating ?? 5;
+        comment = data?.data?.comment || '';
+      }
+    } catch {
+      // pas de note existante
+    }
     setGameForm({
       name: game.boardgame?.name || game.name || '',
       description: game.boardgame?.description || game.description || '',
@@ -235,7 +255,11 @@ const Library = () => {
       age: game.boardgame?.age || 8,
       type: game.boardgame?.type || 'Plateau',
       status: game.status || 'possédé',
+      borrower_name: game.borrower_name || '',
+      rating,
+      comment,
       image: game.boardgame?.image || game.image || '',
+      boardgame_id: game.boardgame?.id || game.boardgame_id,
     });
     setSubmitError(null);
     setDisplayDialog(true);
@@ -271,8 +295,15 @@ const Library = () => {
           updateGameInLibrary({
             id: editingGame,
             status: gameData.status,
+            borrower_name: gameForm.borrower_name,
           })
         ).unwrap();
+        if (gameForm.boardgame_id) {
+          await api.upsertNote(gameForm.boardgame_id, {
+            rating: parseInt(gameForm.rating, 10) || 5,
+            comment: gameForm.comment || '',
+          });
+        }
       } else {
         await dispatch(addGameToLibrary(gameData)).unwrap();
         setGameForm({
@@ -283,6 +314,9 @@ const Library = () => {
           age: 8,
           type: 'Plateau',
           status: 'possédé',
+          borrower_name: '',
+          rating: 5,
+          comment: '',
           image: '',
         });
       }
@@ -495,6 +529,56 @@ const Library = () => {
           </div>
         </div>
       </div>
+
+      {gameForm.status === 'emprunté' && (
+        <div className="field">
+          <label htmlFor="borrower_name">Emprunteur</label>
+          <InputText
+            id="borrower_name"
+            name="borrower_name"
+            value={gameForm.borrower_name}
+            onChange={handleInputChange}
+            className="mb-3 w-full"
+            disabled={isSubmitting}
+            placeholder="Nom de la personne"
+          />
+        </div>
+      )}
+
+      {editingGame && (
+        <div className="grid">
+          <div className="col-12 md:col-4">
+            <div className="field">
+              <label htmlFor="rating">Note /10</label>
+              <InputText
+                id="rating"
+                name="rating"
+                type="number"
+                min={1}
+                max={10}
+                value={gameForm.rating}
+                onChange={handleInputChange}
+                className="mb-3 w-full"
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
+          <div className="col-12 md:col-8">
+            <div className="field">
+              <label htmlFor="comment">Commentaire</label>
+              <InputTextarea
+                id="comment"
+                name="comment"
+                value={gameForm.comment}
+                onChange={handleInputChange}
+                rows={2}
+                className="mb-3 w-full"
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       
       <div className="flex justify-content-end gap-2 mt-4">
         <Button

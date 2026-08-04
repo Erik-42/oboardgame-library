@@ -1,5 +1,6 @@
 const User = require("../models/userModel.js");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 require("dotenv").config();
 const sanitizeHtml = require("sanitize-html");
 const PasswordResetToken = require("../models/passwordResetToken.js");
@@ -47,6 +48,43 @@ const userController = {
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: "Utilisateurs non trouvés", error: error.message });
+        }
+    },
+
+    /** Session douce : 200 + user null si non connecté (évite un 401 au boot). */
+    session: async (req, res) => {
+        try {
+            const token = req.cookies?.token;
+            if (!token) {
+                return res.status(200).json({ user: null });
+            }
+
+            let decoded;
+            try {
+                decoded = jwt.verify(token, process.env.JWT_SECRET);
+            } catch {
+                return res.status(200).json({ user: null });
+            }
+
+            const safe = toSafeUser(decoded.user);
+            if (!safe?.id) {
+                return res.status(200).json({ user: null });
+            }
+
+            const user = await User.findByPk(safe.id, {
+                attributes: SAFE_USER_ATTRIBUTES,
+            });
+            if (!user) {
+                return res.status(200).json({ user: null });
+            }
+
+            return res.status(200).json({
+                message: `Utilisateur ${user.pseudo} en ligne`,
+                user: toSafeUser(user),
+            });
+        } catch (error) {
+            console.error(error);
+            return res.status(200).json({ user: null });
         }
     },
 
@@ -216,7 +254,7 @@ const userController = {
 
             const hashedPassword = await bcrypt.hash(newPassword, 10);
             // Si tout se passe bien, on enregistre le nouveau mot de passe en base de données
-            currentUser.update({ password: hashedPassword });
+            await currentUser.update({ password: hashedPassword });
             await PasswordResetToken.destroy({ where: { token } });
             res.status(201).json({ message: `Ton mot de passe est bien modifié`});
         } catch (error) {

@@ -31,6 +31,18 @@ const UserLibrary = db.define(
             allowNull: false,
             defaultValue: "possédé",
         },
+        borrower_name: {
+            type: DataTypes.STRING(100),
+            allowNull: true,
+        },
+        borrowed_at: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+        return_at: {
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
         created_at: {
             field: "created_at",
             type: DataTypes.DATE,

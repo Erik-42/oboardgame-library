@@ -14,9 +14,14 @@ import BoardGames from '../BoardGames/BoardGames.jsx';
 import Search from '../Search/Search.jsx';
 import About from '../About/About.jsx';
 import ContactPage from '../../pages/ContactPage/ContactPage';
+import ForgotPassword from '../Login/ForgotPassword/ForgotPassword.jsx';
+import ResetPassword from '../Login/UpdatePassword/ResetPassword.jsx';
+import Settings from '../Settings/Settings.jsx';
+import RandomGame from '../RandomGame/RandomGame.jsx';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import 'primeflex/primeflex.css';
+import './App.css';
 
 const PrivateRoute = ({ children }) => {
   const { logged, loading } = useSelector((state) => state.user);
@@ -24,7 +29,7 @@ const PrivateRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="flex justify-content-center align-items-center min-h-screen">
+      <div className="app__loading">
         <ProgressSpinner />
       </div>
     );
@@ -47,17 +52,17 @@ function App() {
 
   if (loading) {
     return (
-      <div className="flex justify-content-center align-items-center min-h-screen">
+      <div className="app__loading">
         <ProgressSpinner />
       </div>
     );
   }
 
   return (
-    <div className="app-container">
+    <div className="app">
       <InstallPWA />
       <Header />
-      <main className="app-main">
+      <main className="app__main">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/boardgames" element={<BoardGames />} />
@@ -66,6 +71,20 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<Register />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
+          <Route
+            path="/nouveau-mot-de-passe/:token"
+            element={<ResetPassword />}
+          />
+          <Route path="/random" element={<RandomGame />} />
+          <Route
+            path="/settings"
+            element={
+              <PrivateRoute>
+                <Settings />
+              </PrivateRoute>
+            }
+          />
           <Route
             path="/library"
             element={
@@ -77,20 +96,6 @@ function App() {
           <Route path="*" element={<Error404 />} />
         </Routes>
       </main>
-      <style jsx="true" global="true">{`
-        .app-container {
-          display: flex;
-          flex-direction: column;
-          height: 100vh;
-          overflow: hidden;
-        }
-        .app-main {
-          flex-grow: 1;
-          overflow-y: auto;
-          padding: 1rem;
-          margin-top: 4rem;
-        }
-      `}</style>
     </div>
   );
 }

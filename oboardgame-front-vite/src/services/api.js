@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
@@ -170,10 +170,16 @@ export const addGameToLibrary = async (gameData) => {
   };
 };
 
-export const updateGameStatus = async (id, status) => {
-  const response = await apiClient.put(`/library/${id}`, {
+export const updateGameStatus = async (id, status, loan = {}) => {
+  const payload = {
     status: toApiStatus(status),
-  });
+  };
+  if (toApiStatus(status) === 'emprunté') {
+    if (loan.borrower_name != null) payload.borrower_name = loan.borrower_name;
+    if (loan.borrowed_at != null) payload.borrowed_at = loan.borrowed_at;
+    if (loan.return_at != null) payload.return_at = loan.return_at;
+  }
+  const response = await apiClient.put(`/library/${id}`, payload);
   return {
     ...response,
     data: {
@@ -219,3 +225,41 @@ export const addExistingGameToLibrary = async (boardgameId, status = 'possédé'
     },
   };
 };
+
+export const sendContactForm = (formData) =>
+  apiClient.post('/contact', formData);
+
+export const forgotPassword = (email) =>
+  apiClient.post('/forgotPassword', { email });
+
+export const resetPasswordWithToken = (token, password, passwordRepeat) =>
+  apiClient.put(`/updatePassword/${token}`, { password, passwordRepeat });
+
+export const changePassword = (password, newPassword, newPasswordRepeat) =>
+  apiClient.put('/updatePassword', { password, newPassword, newPasswordRepeat });
+
+export const getRandomBoardgame = async (filters = {}) => {
+  const params = {};
+  if (filters.type) params.type = filters.type;
+  if (filters.players) params.players = filters.players;
+  if (filters.duration) params.duration = filters.duration;
+  const response = await apiClient.get('/boardgame/random', { params });
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      data: mapBoardgameForUi(response.data?.data || {}),
+    },
+  };
+};
+
+export const getNotes = () => apiClient.get('/notes');
+
+export const getNoteForGame = (boardgameId) =>
+  apiClient.get(`/notes/${boardgameId}`);
+
+export const upsertNote = (boardgameId, { rating, comment }) =>
+  apiClient.put(`/notes/${boardgameId}`, { rating, comment });
+
+export const deleteNote = (boardgameId) =>
+  apiClient.delete(`/notes/${boardgameId}`);

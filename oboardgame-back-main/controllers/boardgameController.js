@@ -6,6 +6,7 @@ const {
   validateBoardgamePayload,
 } = require("../utils/boardgamePayload");
 const { buildBoardgameFilters } = require("../utils/boardgameFilters");
+const randomSelection = require("../services/randomSelection");
 
 log4js.configure({
   appenders: { logger: { type: "file", filename: "logger.log" } },
@@ -14,22 +15,33 @@ log4js.configure({
 });
 
 const boardgameController = {
-  // Voir / rechercher les jeux (filtres optionnels : q, type, players, duration)
   read: async (req, res) => {
     try {
       const where = buildBoardgameFilters(req.query || {});
       const boardgames = await Boardgame.findAll({
         where,
-        attributes: {
-          exclude: ["createdAt", "updatedAt"],
-        },
+        attributes: { exclude: ["createdAt", "updatedAt"] },
         order: [["name", "ASC"]],
       });
-
       return res.status(200).json({ message: "Success", data: boardgames });
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: "Echec", error: error.message });
+    }
+  },
+
+  random: async (req, res) => {
+    try {
+      const where = buildBoardgameFilters(req.query || {});
+      const boardgames = await Boardgame.findAll({ where });
+      const picked = randomSelection(boardgames);
+      if (!picked) {
+        return res.status(404).json({ message: "Aucun jeu disponible." });
+      }
+      return res.status(200).json({ message: "Success", data: picked });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Erreur sélection aléatoire." });
     }
   },
 
@@ -56,7 +68,6 @@ const boardgameController = {
       }
 
       const newBoardgame = await Boardgame.create(payload);
-
       const currentUser = req.user?.pseudo || "inconnu";
       const logger = log4js.getLogger();
       logger.level = "debug";
@@ -85,7 +96,6 @@ const boardgameController = {
           .status(401)
           .json({ message: "Pas de jeu existant avec cet identifiant" });
       }
-
       await boardgameToUpdate.update(fieldToUpdate);
       return res
         .status(201)

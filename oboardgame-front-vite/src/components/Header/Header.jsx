@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Button } from 'primereact/button';
 import { Sidebar } from 'primereact/sidebar';
 import { logoutUser } from '../../actions/user_actions';
+import './Header.css';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -47,7 +48,9 @@ const Header = () => {
     { label: 'Accueil', icon: 'pi pi-home', path: '/' },
     { label: 'Catalogue', icon: 'pi pi-th-large', path: '/boardgames' },
     { label: 'Bibliothèque', icon: 'pi pi-book', path: '/library' },
+    { label: 'Aléatoire', icon: 'pi pi-replay', path: '/random' },
     { label: 'Rechercher', icon: 'pi pi-search', path: '/search' },
+    { label: 'Paramètres', icon: 'pi pi-cog', path: '/settings' },
     { label: 'À propos', icon: 'pi pi-info-circle', path: '/about' },
     { label: 'Contact', icon: 'pi pi-envelope', path: '/contact' },
   ];
@@ -55,31 +58,24 @@ const Header = () => {
   const displayName = user?.pseudo || 'Invité';
 
   return (
-    <header
-      className="header shadow-2 w-full fixed top-0 z-5"
-      style={{ backgroundColor: 'var(--color-surface)' }}
-    >
-      <div className="flex justify-content-between align-items-center px-4 h-4rem">
-        <div className="flex align-items-center">
+    <header className="header">
+      <div className="header__bar">
+        <div className="header__brand-group">
           <Button
             icon="pi pi-bars"
             className="p-button-text p-button-rounded p-button-lg mr-3"
             onClick={() => setSidebarVisible(true)}
+            aria-label="Ouvrir le menu"
           />
-          <Link to="/" className="no-underline">
-            <h1
-              className="text-3xl font-bold m-0"
-              style={{ color: 'var(--color-primary)' }}
-            >
-              O'BoardGame
-            </h1>
+          <Link to="/" className="header__brand">
+            <h1 className="header__brand-title">O'BoardGame</h1>
           </Link>
         </div>
 
-        <div className="flex align-items-center">
+        <div className="header__actions">
           {!isMobile && (
-            <div className="flex align-items-center gap-2">
-              <span className="mr-2">Bonjour, {displayName}</span>
+            <>
+              <span className="header__greeting">Bonjour, {displayName}</span>
               {logged ? (
                 <Button
                   label="Déconnexion"
@@ -93,7 +89,7 @@ const Header = () => {
                   onClick={handleLogin}
                 />
               )}
-            </div>
+            </>
           )}
         </div>
       </div>
@@ -102,26 +98,27 @@ const Header = () => {
         visible={sidebarVisible}
         onHide={() => setSidebarVisible(false)}
         className="w-15rem"
-        style={{ backgroundColor: 'var(--color-surface)' }}
       >
-        <div className="flex flex-column h-full">
-          <div className="mb-4">
-            <h2 className="text-2xl font-bold mb-4">Menu</h2>
-            <div className="flex flex-column">
+        <div className="header__sidebar-body">
+          <div>
+            <h2 className="header__sidebar-title">Menu</h2>
+            <nav className="header__nav">
               {navItems.map((item) => (
                 <Button
                   key={item.path}
                   label={item.label}
                   icon={item.icon}
-                  className="p-button-text p-button-lg justify-content-start mb-2"
+                  className="p-button-text p-button-lg header__nav-item"
                   onClick={() => navigateTo(item.path)}
                 />
               ))}
-            </div>
+            </nav>
           </div>
 
-          <div className="mt-auto">
-            <div className="mb-3">{logged ? displayName : 'Mode invité'}</div>
+          <div className="header__sidebar-footer">
+            <div className="header__sidebar-user">
+              {logged ? displayName : 'Mode invité'}
+            </div>
             {logged ? (
               <Button
                 label="Se déconnecter"

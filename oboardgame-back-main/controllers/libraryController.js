@@ -97,8 +97,26 @@ const libraryController = {
           .json({ message: "Entrée de bibliothèque non trouvée." });
       }
 
-      libraryEntry.status = normalizedStatus;
-      await libraryEntry.save();
+      const updates = { status: normalizedStatus };
+
+      if (normalizedStatus === "emprunté") {
+        updates.borrower_name =
+          (req.body.borrower_name && String(req.body.borrower_name).trim()) ||
+          libraryEntry.borrower_name ||
+          null;
+        updates.borrowed_at = req.body.borrowed_at
+          ? new Date(req.body.borrowed_at)
+          : libraryEntry.borrowed_at || new Date();
+        updates.return_at = req.body.return_at
+          ? new Date(req.body.return_at)
+          : libraryEntry.return_at || null;
+      } else {
+        updates.borrower_name = null;
+        updates.borrowed_at = null;
+        updates.return_at = null;
+      }
+
+      await libraryEntry.update(updates);
 
       const updated = await UserLibrary.findByPk(libraryEntry.id, {
         include: [{ model: Boardgame, as: "boardgame" }],

@@ -30,10 +30,14 @@ export const addGameToLibrary = createAsyncThunk(
 // Mettre à jour un jeu dans la bibliothèque
 export const updateGameInLibrary = createAsyncThunk(
     'library/updateGame',
-    async ({ id, status }, { rejectWithValue }) => {
+    async ({ id, status, borrower_name, borrowed_at, return_at }, { rejectWithValue }) => {
         try {
-            const response = await api.updateGameStatus(id, status);
-            return response.data; // Retourne { data: {...}, status: 'success', message: '...' }
+            const response = await api.updateGameStatus(id, status, {
+                borrower_name,
+                borrowed_at,
+                return_at,
+            });
+            return response.data;
         } catch (error) {
             return rejectWithValue(error.response?.data || error.message);
         }

@@ -1,0 +1,20 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app__main {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  margin-top: 4rem;
+}
+
+.app__loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}

@@ -2,6 +2,7 @@ SET client_encoding = 'UTF8';
 
 BEGIN;
 
+DROP TABLE IF EXISTS "note";
 DROP TABLE IF EXISTS "user_library";
 DROP TABLE IF EXISTS "user_boardgame";
 DROP TABLE IF EXISTS "passwordResetTokens";
@@ -41,9 +42,23 @@ CREATE TABLE "user_library" (
     user_id INT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
     boardgame_id INT NOT NULL REFERENCES "boardgame"(id) ON DELETE CASCADE,
     status library_status NOT NULL DEFAULT 'possédé',
+    borrower_name VARCHAR(100),
+    borrowed_at TIMESTAMP WITH TIME ZONE,
+    return_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE,
-    UNIQUE(user_id, boardgame_id) -- Empêche d'ajouter le même jeu deux fois à la bibliothèque d'un utilisateur
+    UNIQUE(user_id, boardgame_id)
+);
+
+CREATE TABLE "note" (
+    id SERIAL PRIMARY KEY NOT NULL,
+    user_id INT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+    boardgame_id INT NOT NULL REFERENCES "boardgame"(id) ON DELETE CASCADE,
+    rating INT NOT NULL CHECK (rating BETWEEN 1 AND 10),
+    comment TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE,
+    UNIQUE(user_id, boardgame_id)
 );
 
 CREATE TABLE "passwordResetTokens" (

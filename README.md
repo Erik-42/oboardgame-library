@@ -29,28 +29,26 @@ Project: [![wakatime](https://wakatime.com/badge/user/f84d00d8-fee3-4ca3-803d-3d
 
 </div>
 
-Application web de gestion de collection de jeux de société. Le dépôt contient un frontend React (Vite), une API REST Express, et un ancien frontend CRA conservé à titre legacy.
+Application web de gestion de collection de jeux de société. Le dépôt contient un frontend React (Vite) et une API REST Express / PostgreSQL.
 
 | Dossier | Rôle |
 | --- | --- |
 | `oboardgame-front-vite` | Frontend actif (React, Redux Toolkit, Vite, PrimeReact) |
 | `oboardgame-back-main` | API Express + Sequelize + PostgreSQL |
-| `oboardgame-front-main` | Ancien frontend CRA / Ionic (non maintenu) |
 
-En développement, l’authentification et une partie des appels API sont mockés côté front et back pour faciliter le prototypage UI. Le front écoute sur le port **3001**, l’API sur le port **8081**.
+Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (cookie httpOnly), catalogue, recherche, bibliothèque, notes, prêts et contact sont branchés sur l’API.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Fonctionnalités
 
-- Bibliothèque personnelle de jeux (ajout, statut, suppression)
-- Catalogue de jeux de société
-- Interface React avec Redux et React Router
-- Support PWA (manifest + composant d’installation)
-- Authentification utilisateur (JWT prévu ; mocké en mode développement)
-- Pages annexes : recherche, à propos, contact
-
-Fonctionnalités prévues / partielles : suivi des prêts, notation et commentaires, auth JWT de bout en bout.
+- Bibliothèque personnelle (CRUD, statuts, prêts)
+- Catalogue et recherche de jeux
+- Notes / commentaires par jeu
+- Sélection aléatoire
+- Contact et mot de passe oublié
+- Authentification JWT (cookie)
+- Support PWA (manifest + installation)
 
 ## Technologies utilisées
 
@@ -61,13 +59,13 @@ Fonctionnalités prévues / partielles : suivi des prêts, notation et commentai
   - Vite 7
   - Axios
   - PrimeReact / PrimeFlex
-  - SASS
+  - SASS / CSS BEM
 
 - **Backend** (`oboardgame-back-main`) :
   - Node.js / Express
   - Sequelize + PostgreSQL (`pg`)
   - JWT, bcrypt, cookie-parser, CORS
-  - Nodemailer (mot de passe oublié)
+  - Nodemailer (contact / mot de passe oublié)
 
 ## Installation
 
@@ -112,12 +110,15 @@ Dans un second terminal :
 
 ```bash
 cd oboardgame-front-vite
+cp .env.example .env   # optionnel
 npm install
 npm run dev
 ```
 
 L’app est disponible sur [http://localhost:3001](http://localhost:3001).  
 Le proxy Vite redirige `/api` vers `http://localhost:8081`.
+
+Depuis la racine du repo : `npm run dev:back` et `npm run dev:front`, ou `npm test` pour les deux suites.
 
 > Astuce : si `node -v` affiche encore Node 18, utiliser nvm (`nvm use 20`) avant `npm run dev`.
 

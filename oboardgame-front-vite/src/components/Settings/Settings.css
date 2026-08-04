@@ -1,0 +1,35 @@
+.settings {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.settings__form {
+  width: 100%;
+  max-width: 480px;
+  padding: 1.5rem;
+  background: var(--color-surface, #1a1f29);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.settings__title {
+  margin: 0 0 0.35rem;
+  color: var(--color-primary, #38bdf8);
+}
+
+.settings__user {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted, #94a3b8);
+}
+
+.settings__subtitle {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.settings__label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--color-text-muted, #94a3b8);
+}

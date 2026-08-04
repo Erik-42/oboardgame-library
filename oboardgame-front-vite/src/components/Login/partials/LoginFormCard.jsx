@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
 import { Password } from 'primereact/password';
@@ -61,6 +62,10 @@ const LoginFormCard = ({
             {localError}
           </div>
         )}
+
+        <div className="mb-3 text-right">
+          <Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+        </div>
 
         <Button
           type="submit"

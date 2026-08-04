@@ -44,6 +44,9 @@ export const checkAuth = createAsyncThunk(
       const { data } = await api.fetchUser();
       if (data?.user) {
         localStorage.setItem('user', JSON.stringify(data.user));
+      } else {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
       }
       return data;
     } catch (error) {
