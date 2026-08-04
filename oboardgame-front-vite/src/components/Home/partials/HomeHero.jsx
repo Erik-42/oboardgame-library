@@ -22,7 +22,7 @@ const HomeHero = () => {
             alt="O'Boardgame Library"
             width={280}
             height={280}
-            fetchPriority="high"
+            fetchpriority="high"
             decoding="async"
           />
         </picture>

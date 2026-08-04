@@ -1,0 +1,15 @@
+[Unit]
+Description=O'Boardgame API (Express)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=erik
+WorkingDirectory=/opt/oboardgame/oboardgame-back-main
+EnvironmentFile=/opt/oboardgame/oboardgame-back-main/.env
+ExecStart=/usr/bin/node index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

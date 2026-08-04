@@ -52,8 +52,9 @@ export const checkAuth = createAsyncThunk(
     } catch (error) {
       localStorage.removeItem('user');
       localStorage.removeItem('token');
-      // Proxy / API indisponible pendant un restart : traiter comme invité
-      if (!error.response || error.response.status >= 500) {
+      const status = error.response?.status;
+      // API absente (404 proxy), down (5xx) ou réseau : mode invité
+      if (!error.response || status === 401 || status === 404 || status >= 500) {
         return { user: null };
       }
       return rejectWithValue(

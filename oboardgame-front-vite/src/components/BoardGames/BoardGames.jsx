@@ -43,9 +43,12 @@ const BoardGames = () => {
         }
       } catch (err) {
         if (!cancelled) {
+          const status = err.response?.status;
           setError(
-            err.response?.data?.message ||
-              'Impossible de charger le catalogue de jeux.'
+            status === 404
+              ? "API indisponible : le backend n'est pas déployé en production (/api)."
+              : err.response?.data?.message ||
+                  'Impossible de charger le catalogue de jeux.'
           );
           setGames([]);
         }

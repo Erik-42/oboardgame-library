@@ -13,8 +13,15 @@ const allowedOrigins = [
     "http://localhost:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3000",
-    "http://127.0.0.1:3001"
-];
+    "http://127.0.0.1:3001",
+    "https://oboardgame.basillecorp.dev",
+    "https://oboardgame-library.vercel.app",
+    process.env.FRONT_URL,
+    ...(process.env.CORS_ORIGINS || "")
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+].filter(Boolean);
 
 const corsOptions = {
     origin: function (origin, callback) {
