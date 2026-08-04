@@ -13,11 +13,9 @@ const Header = () => {
   const dispatch = useDispatch();
   const { logged, user } = useSelector((state) => state.user);
   const [sidebarVisible, setSidebarVisible] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
 
   useEffect(() => {
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 992);
       if (window.innerWidth >= 992) {
         setSidebarVisible(false);
       }
@@ -90,23 +88,19 @@ const Header = () => {
         </div>
 
         <div className="header__actions">
-          {!isMobile && (
-            <>
-              <span className="header__greeting">Bonjour, {displayName}</span>
-              {logged ? (
-                <Button
-                  label="Déconnexion"
-                  className="p-button-text p-button-lg"
-                  onClick={handleLogout}
-                />
-              ) : (
-                <Button
-                  label="Connexion"
-                  className="p-button-text p-button-lg"
-                  onClick={handleLogin}
-                />
-              )}
-            </>
+          <span className="header__greeting">Bonjour, {displayName}</span>
+          {logged ? (
+            <Button
+              label="Déconnexion"
+              className="p-button-text p-button-lg"
+              onClick={handleLogout}
+            />
+          ) : (
+            <Button
+              label="Connexion"
+              className="p-button-text p-button-lg"
+              onClick={handleLogin}
+            />
           )}
         </div>
       </div>
