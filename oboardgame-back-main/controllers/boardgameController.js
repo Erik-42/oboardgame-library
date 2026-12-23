@@ -18,7 +18,7 @@ const parsePagination = (query) => {
 const readLocal = async (query) => {
   const where = buildBoardgameFilters(query || {});
   const { limit, offset } = parsePagination(query);
-  const [rows, count] = await Boardgame.findAndCountAll({
+  const { rows, count } = await Boardgame.findAndCountAll({
     where,
     attributes: { exclude: ["createdAt", "updatedAt"] },
     order: [["name", "ASC"]],
