@@ -28,7 +28,9 @@ const durationOptions = [
 
 const FilterPanel = ({ filters, onChange }) => {
   const update = (key, value) => {
-    onChange({ ...filters, [key]: value });
+    const val =
+      value && typeof value === 'object' && 'value' in value ? value.value : value;
+    onChange({ ...filters, [key]: val });
   };
 
   return (
@@ -79,9 +81,9 @@ const FilterPanel = ({ filters, onChange }) => {
 
 FilterPanel.propTypes = {
   filters: PropTypes.shape({
-    type: PropTypes.string,
-    players: PropTypes.string,
-    duration: PropTypes.string,
+    type: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
+    players: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
+    duration: PropTypes.oneOfType([PropTypes.string, PropTypes.bool]),
   }).isRequired,
   onChange: PropTypes.func.isRequired,
 };
