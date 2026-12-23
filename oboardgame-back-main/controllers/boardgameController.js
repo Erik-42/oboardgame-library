@@ -9,13 +9,23 @@ const randomSelection = require("../services/randomSelection");
 const bggClient = require("../services/bggClient");
 const bggCatalog = require("../services/bggCatalog");
 
+const parsePagination = (query) => {
+  const limit = Math.min(Math.max(Number(query.limit) || 50, 1), 100);
+  const offset = Math.max(Number(query.offset) || 0, 0);
+  return { limit, offset };
+};
+
 const readLocal = async (query) => {
   const where = buildBoardgameFilters(query || {});
-  return Boardgame.findAll({
+  const { limit, offset } = parsePagination(query);
+  const [rows, count] = await Boardgame.findAndCountAll({
     where,
     attributes: { exclude: ["createdAt", "updatedAt"] },
     order: [["name", "ASC"]],
+    limit,
+    offset,
   });
+  return { rows, count, limit, offset };
 };
 
 const parseId = (value) => {
@@ -51,10 +61,19 @@ const boardgameController = {
       }
 
       const boardgames = await readLocal(query);
+      res.set({
+        "Content-Range": `boardgames ${boardgames.offset + 1}-${Math.min(boardgames.offset + boardgames.limit, boardgames.count)}/${boardgames.count}`,
+        "X-Total-Count": String(boardgames.count),
+      });
       return res.status(200).json({
         message: "Success",
         source: "local",
-        data: boardgames,
+        data: boardgames.rows,
+        pagination: {
+          limit: boardgames.limit,
+          offset: boardgames.offset,
+          total: boardgames.count,
+        },
       });
     } catch (error) {
       console.error(error);

@@ -49,7 +49,7 @@ Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (c
 - Sélection aléatoire
 - Contact et mot de passe oublié
 - Authentification JWT (cookie)
-- Manifest PWA (sans UI d’installation pour l’instant)
+- PWA : non finalisée pour v1 (reportée — pas de service worker ni d’icône 512×512)
 
 ## Technologies utilisées
 
@@ -160,6 +160,59 @@ par le formulaire d'inscription, promouvez-le avec une requête SQL exécutée p
 UPDATE "user" SET role = 'admin' WHERE email = 'adresse-du-compte@example.com';
 ```
 
+## Exploitation et industrialisation
+
+### Sauvegarde et restauration de la base
+
+Deux scripts sont disponibles dans `oboardgame-back-main/scripts/` :
+
+- `db-backup.sh` : crée un dump SQL de la base PostgreSQL.
+- `db-restore.sh` : restaure un dump vers une base cible.
+
+Exemple de sauvegarde :
+
+```bash
+cd oboardgame-back-main
+PGPASSWORD=change-me-local bash scripts/db-backup.sh backups/oboardgame_$(date +%Y%m%d).sql
+```
+
+Exemple de restauration :
+
+```bash
+PGPASSWORD=change-me-local bash scripts/db-restore.sh backups/oboardgame_20261223.sql
+```
+
+> **Attention** : la restauration écrase les données de la base de destination. Toujours sauvegarder avant.
+
+### Déploiement staging (Docker Compose)
+
+Le fichier `deploy/docker-compose.yml` permet de déployer l’API et PostgreSQL avec Docker Compose. Les variables obligatoires en production sont `JWT_SECRET`, `FRONT_URL`, `PGPASSWORD`, `EMAIL`, `MAILPASS` et `CONTACT_INBOX`.
+
+```bash
+docker compose -f deploy/docker-compose.yml --env-file oboardgame-back-main/.env up -d
+```
+
+Avant le premier démarrage sur une base existante : sauvegarder puis appliquer les migrations (`npm run migrate`).
+
+### Intégration continue
+
+Un workflow GitHub Actions (`.github/workflows/ci.yml`) exécute sur chaque push/PR vers `main` : installation des dépendances, application des migrations, tests backend, tests frontend et build frontend.
+
+### Procédure de rollback
+
+En cas de régression :
+1. Revenir à la version précédente du code (`git checkout <tag-précédent>`) ou de l’image Docker.
+2. Restaurer la sauvegarde prise avant le déploiement (voir ci-dessus).
+3. Vérifier `curl http://localhost:8081/api/health` (doit retourner `200`).
+
+## Cache et pagination
+
+Les endpoints de lecture de l’API sont bornés pour éviter des réponses illimitées :
+
+- `GET /api/boardgame` : accepte `limit` (défaut 50, max 100) et `offset` pour la pagination du catalogue local.
+- `GET /api/library` : accepte `limit` (défaut 50, max 100) et `offset` pour la pagination de la bibliothèque utilisateur.
+- Le catalogue BoardGameGeek est mis en cache côté serveur (TTL différencié : recherche vs tendances) avec secours local en cas d’indisponibilité.
+
 ## Tests
 
 Backend (Jest) :
@@ -194,7 +247,11 @@ Made with ❤️ et beaucoup de jeux de société !
 
 ## Licence
 
-Ce projet est sous licence MIT - voir le fichier [LICENSE](LICENSE) pour plus de détails.
+Ce projet est sous licence GNU Affero General Public License v3.0 - voir le fichier [LICENSE](LICENSE) pour plus de détails.
+
+## Changelog
+
+L’historique des versions est consigné dans [CHANGELOG.md](CHANGELOG.md).
 
 ## 👥 Auteur
 

@@ -12,6 +12,12 @@ const parseId = (value) => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
+const parsePagination = (query) => {
+  const limit = Math.min(Math.max(Number(query.limit) || 50, 1), 100);
+  const offset = Math.max(Number(query.offset) || 0, 0);
+  return { limit, offset };
+};
+
 const parseDateInput = (value) => {
   if (value === null || value === "") return null;
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -74,11 +80,15 @@ const libraryController = {
       const userId = parseId(req.user.id);
       if (!userId) return res.status(401).json({ message: "Utilisateur invalide." });
 
-      const [libraryEntries, notes] = await Promise.all([
-        UserLibrary.findAll({
+      const { limit, offset } = parsePagination(req.query);
+
+      const [libraryResult, notes] = await Promise.all([
+        UserLibrary.findAndCountAll({
           where: { user_id: userId },
           include: [{ model: Boardgame, as: "boardgame" }],
           order: [[{ model: Boardgame, as: "boardgame" }, "name", "ASC"]],
+          limit,
+          offset,
         }),
         Note.findAll({
           where: { user_id: userId },
@@ -86,6 +96,7 @@ const libraryController = {
         }),
       ]);
 
+      const libraryEntries = libraryResult.rows;
       const notesByBoardgameId = new Map(
         notes.map((note) => [note.boardgame_id, note])
       );
@@ -100,9 +111,18 @@ const libraryController = {
         };
       });
 
+      res.set({
+        "Content-Range": `library ${offset + 1}-${Math.min(offset + limit, libraryResult.count)}/${libraryResult.count}`,
+        "X-Total-Count": String(libraryResult.count),
+      });
       return res.status(200).json({
         message: "Bibliothèque récupérée avec succès",
         data,
+        pagination: {
+          limit,
+          offset,
+          total: libraryResult.count,
+        },
       });
     } catch (error) {
       console.error(error);
