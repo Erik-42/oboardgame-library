@@ -278,6 +278,7 @@ export const getBoardgames = async (filters = {}) => {
   if (filters.type) params.type = filters.type;
   if (filters.players) params.players = filters.players;
   if (filters.duration) params.duration = filters.duration;
+  if (filters.source) params.source = filters.source;
 
   const response = await apiClient.get('/boardgame', { params });
   const games = Array.isArray(response.data?.data)
@@ -312,6 +313,11 @@ export const getBoardgameByBggId = async (bggId) => {
       data: mapBoardgameForUi(response.data?.data || {}),
     },
   };
+};
+
+export const getCatalogueSources = async () => {
+  const response = await apiClient.get('/boardgame/sources');
+  return response.data?.data || [];
 };
 
 /** Chemin front vers la fiche détail d'un jeu. */

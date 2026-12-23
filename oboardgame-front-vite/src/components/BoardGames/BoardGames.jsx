@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
+import { Dropdown } from 'primereact/dropdown';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { Message } from 'primereact/message';
 import FilterPanel from './partials/FilterPanel';
@@ -8,9 +9,20 @@ import SearchBar from '../SearchField/SearchBar';
 import * as api from '../../services/api';
 import './BoardGames.css';
 
+const SOURCE_LABELS = {
+  local: 'Catalogue local',
+  bgg: 'BoardGameGeek',
+  'bgg-search': 'Résultats BoardGameGeek',
+  'bgg-hot': 'Tendances BoardGameGeek',
+  'local-fallback': 'Catalogue local (secours)',
+  all: 'Toutes les sources',
+};
+
 const BoardGames = () => {
   const [games, setGames] = useState([]);
-  const [source, setSource] = useState(null);
+  const [apiSource, setApiSource] = useState(null);
+  const [catalogueSources, setCatalogueSources] = useState([]);
+  const [selectedSource, setSelectedSource] = useState('local');
   const [warning, setWarning] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,6 +37,21 @@ const BoardGames = () => {
   useEffect(() => {
     let cancelled = false;
 
+    const loadSources = async () => {
+      try {
+        const sources = await api.getCatalogueSources();
+        if (!cancelled) setCatalogueSources(sources);
+      } catch {
+        // Sources optionnelles : on continue avec la liste par défaut
+      }
+    };
+
+    loadSources();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
     const load = async () => {
       setLoading(true);
       setError(null);
@@ -35,10 +62,11 @@ const BoardGames = () => {
           type: filters.type || undefined,
           players: filters.players || undefined,
           duration: filters.duration || undefined,
+          source: selectedSource === 'local' ? 'local' : selectedSource,
         });
         if (!cancelled) {
           setGames(response.data?.data || []);
-          setSource(response.data?.source || null);
+          setApiSource(response.data?.source || null);
           setWarning(response.data?.warning || null);
         }
       } catch (err) {
@@ -61,40 +89,68 @@ const BoardGames = () => {
     return () => {
       cancelled = true;
     };
-  }, [filters, query]);
+  }, [filters, query, selectedSource]);
 
   const handleSearch = (e) => {
     e.preventDefault();
     setQuery(searchInput.trim());
   };
 
+  const handleSourceChange = (e) => {
+    const val = e.value || 'local';
+    setSelectedSource(val);
+    setQuery('');
+    setSearchInput('');
+  };
+
   const sourceLabel =
-    source === 'bgg-hot'
-      ? 'Tendances BoardGameGeek'
-      : source === 'bgg-search'
-        ? 'Résultats BoardGameGeek'
-        : source === 'local-fallback'
-          ? 'Catalogue local (secours)'
-          : source === 'local'
-            ? 'Catalogue local'
-            : null;
+    SOURCE_LABELS[apiSource] ||
+    (selectedSource === 'all' ? 'Toutes les sources' : selectedSource) ||
+    null;
+
+  const sourceOptions = [
+    { label: 'Catalogue local', value: 'local' },
+    { label: 'BoardGameGeek', value: 'bgg' },
+    { label: 'Toutes les sources', value: 'all' },
+    ...catalogueSources.map((s) => ({
+      label: `${s.label} (${s.enabled ? 'disponible' : 'indisponible'})`,
+      value: s.key,
+      disabled: !s.enabled,
+    })),
+  ];
 
   return (
     <div className="boardgames">
       <div className="boardgames__header">
-        <h1 className="boardgames__title">Catalogue</h1>
-        <p className="boardgames__subtitle">
-          Données issues de{' '}
-          <a
-            href="https://boardgamegeek.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            BoardGameGeek
-          </a>
-          {' '}
-          — recherchez un titre ou parcourez les tendances.
-        </p>
+        <div className="boardgames__header-row">
+          <div>
+            <h1 className="boardgames__title">Catalogue</h1>
+            <p className="boardgames__subtitle">
+              Données issues de{' '}
+              <a
+                href="https://boardgamegeek.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BoardGameGeek
+              </a>
+              {' '}
+              — recherchez un titre ou parcourez les tendances.
+            </p>
+          </div>
+          <div className="boardgames__source-selector">
+            <label className="boardgames__source-label">Source :</label>
+            <Dropdown
+              value={sourceOptions.find((o) => o.value === selectedSource) || sourceOptions[0]}
+              options={sourceOptions}
+              optionLabel="label"
+              optionValue="value"
+              onChange={handleSourceChange}
+              className="w-full"
+              placeholder="Sélectionner une source"
+            />
+          </div>
+        </div>
       </div>
 
       <SearchBar
@@ -102,7 +158,7 @@ const BoardGames = () => {
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
         onSubmit={handleSearch}
-        placeholder="Rechercher sur BoardGameGeek (ex. Azul, Catan…)"
+        placeholder="Rechercher un jeu (ex. Azul, Catan…)"
         secondaryAction={
           query ? (
             <Button

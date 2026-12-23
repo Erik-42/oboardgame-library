@@ -8,6 +8,7 @@ const { buildBoardgameFilters } = require("../utils/boardgameFilters");
 const randomSelection = require("../services/randomSelection");
 const bggClient = require("../services/bggClient");
 const bggCatalog = require("../services/bggCatalog");
+const catalogueSources = require("../services/catalogueSources");
 
 const parsePagination = (query) => {
   const limit = Math.min(Math.max(Number(query.limit) || 50, 1), 100);
@@ -33,12 +34,102 @@ const parseId = (value) => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
+const paginateArray = (items, query) => {
+  const { limit, offset } = parsePagination(query);
+  const count = items.length;
+  const rows = items.slice(offset, offset + limit);
+  return {
+    rows,
+    count,
+    limit,
+    offset,
+    pagination: {
+      limit,
+      offset,
+      total: count,
+    },
+  };
+};
+
 const boardgameController = {
   read: async (req, res) => {
     try {
       const query = req.query || {};
       const forceLocal = query.source === "local";
+      const requestedSource = query.source || null;
       const preferBgg = bggClient.isEnabled() && !forceLocal;
+
+      // Recherche dans une source externe spécifique (BGG, myludo, etc.)
+      if (requestedSource && requestedSource !== "local" && requestedSource !== "all") {
+        try {
+          const games = await catalogueSources.searchInSource(requestedSource, query);
+          const paginated = paginateArray(games, query);
+          res.set({
+            "Content-Range": `boardgames ${paginated.offset + 1}-${Math.min(paginated.offset + paginated.limit, paginated.count)}/${paginated.count}`,
+            "X-Total-Count": String(paginated.count),
+          });
+          return res.status(200).json({
+            message: "Success",
+            source: requestedSource,
+            data: paginated.rows,
+            pagination: paginated.pagination,
+          });
+        } catch (sourceError) {
+          console.error(`Catalogue source ${requestedSource}:`, sourceError.message);
+          if (sourceError.code === "SOURCE_NO_API") {
+            return res.status(501).json({
+              message: sourceError.message,
+              source: requestedSource,
+              data: [],
+            });
+          }
+          if (sourceError.code === "BGG_NOT_CONFIGURED") {
+            return res.status(503).json({
+              message: sourceError.message,
+              source: requestedSource,
+              data: [],
+            });
+          }
+          return res.status(500).json({
+            message: `Erreur lors de la recherche dans ${requestedSource}.`,
+            source: requestedSource,
+            data: [],
+          });
+        }
+      }
+
+      // Recherche dans toutes les sources activées (source=all)
+      if (requestedSource === "all") {
+        const allGames = [];
+        const sources = catalogueSources.listSources().filter((s) => s.enabled);
+        for (const src of sources) {
+          try {
+            const games = await catalogueSources.searchInSource(src.key, query);
+            allGames.push(...games.map((g) => ({ ...g, _source: src.label })));
+          } catch (e) {
+            console.error(`Source ${src.label}:`, e.message);
+          }
+        }
+        // Déduplication par bgg_id ou name
+        const seen = new Set();
+        const uniqueGames = allGames.filter((g) => {
+          const key = g.bgg_id || g.name?.toLowerCase();
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        const paginated = paginateArray(uniqueGames, query);
+        res.set({
+          "Content-Range": `boardgames ${paginated.offset + 1}-${Math.min(paginated.offset + paginated.limit, paginated.count)}/${paginated.count}`,
+          "X-Total-Count": String(paginated.count),
+        });
+        return res.status(200).json({
+          message: "Success",
+          source: "all",
+          data: paginated.rows,
+          pagination: paginated.pagination,
+        });
+      }
 
       if (preferBgg) {
         try {
@@ -111,6 +202,19 @@ const boardgameController = {
             ? "BoardGameGeek n'est pas configuré ou indisponible."
             : "Erreur lors de l'import BoardGameGeek.";
       return res.status(status).json({ message });
+    }
+  },
+
+  listSources: async (req, res) => {
+    try {
+      const sources = catalogueSources.listSources();
+      return res.status(200).json({
+        message: "Sources de catalogue disponibles",
+        data: sources,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Erreur lors de la récupération des sources." });
     }
   },
 

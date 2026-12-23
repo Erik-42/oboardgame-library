@@ -12,6 +12,7 @@
   aspect-ratio: 16 / 10;
   background: var(--color-card);
   overflow: hidden;
+  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
 }
 
 .boardgame-card__image {
@@ -19,6 +20,18 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.boardgame-card__media--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boardgame-card__placeholder {
+  font-size: 2.5rem;
+  opacity: 0.35;
+  color: var(--color-text-muted);
 }
 
 .boardgame-card__body {

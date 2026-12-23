@@ -80,7 +80,13 @@ const BoardGameCard = ({ game, onAdded }) => {
             decoding="async"
           />
         </div>
-      ) : null}
+      ) : (
+        <div className="boardgame-card__media boardgame-card__media--placeholder">
+          <span className="boardgame-card__placeholder" aria-hidden="true">
+            <i className="pi pi-box" />
+          </span>
+        </div>
+      )}
       <div className="boardgame-card__body">
         <h3 className="boardgame-card__title">{game.name}</h3>
         <p className="boardgame-card__meta">

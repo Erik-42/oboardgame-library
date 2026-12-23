@@ -49,6 +49,7 @@ router.put(
 );
 
 // BOARDGAME (lecture publique + import BGG)
+router.get("/boardgame/sources", asyncHandler(boardgameController.listSources));
 router.get("/boardgame/random", asyncHandler(boardgameController.random));
 router.get("/boardgame/bgg/:bggId", asyncHandler(boardgameController.readOneByBggId));
 router.get("/boardgame/:id", asyncHandler(boardgameController.readOne));
