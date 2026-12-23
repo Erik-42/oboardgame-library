@@ -424,3 +424,6 @@ FodyWeavers.xsd
 # Build / logs
 oboardgame-front-vite/dist/
 *.log
+.github/
+.venv/
+.github/
