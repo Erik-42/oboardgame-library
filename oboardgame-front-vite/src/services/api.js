@@ -258,6 +258,20 @@ export const updateGameStatus = async (id, status, loan = {}) => {
 
 export const removeGameFromLibrary = (id) => apiClient.delete(`/library/${id}`);
 
+export const getWishlist = async () => {
+  const response = await apiClient.get('/library/wishlist');
+  const entries = Array.isArray(response.data?.data)
+    ? response.data.data.map(mapLibraryEntryForUi)
+    : [];
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      data: entries,
+    },
+  };
+};
+
 export const getBoardgames = async (filters = {}) => {
   const params = {};
   if (filters.q) params.q = filters.q;

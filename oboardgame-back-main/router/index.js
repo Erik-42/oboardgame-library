@@ -72,6 +72,7 @@ router.delete(
 
 // LIBRARY
 router.get("/library", auth, asyncHandler(libraryController.getLibrary));
+router.get("/library/wishlist", auth, asyncHandler(libraryController.getWishlist));
 router.post("/library", auth, libraryRateLimiter, asyncHandler(libraryController.addGameToLibrary));
 router.put(
   "/library/:library_entry_id",

@@ -63,3 +63,16 @@ export const removeGameFromLibrary = createAsyncThunk(
         }
     }
 );
+
+// Récupérer la wishlist de l'utilisateur (statut "souhaité")
+export const fetchWishlist = createAsyncThunk(
+    'library/fetchWishlist',
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await api.getWishlist();
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(error.response?.data || error.message);
+        }
+    }
+);

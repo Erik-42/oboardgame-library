@@ -26,6 +26,7 @@ const RandomGame = lazy(() => import('../RandomGame/RandomGame.jsx'));
 const Settings = lazy(() => import('../Settings/Settings.jsx'));
 const Library = lazy(() => import('../Library/Library.jsx'));
 const Loans = lazy(() => import('../Loans/Loans.jsx'));
+const Wishlist = lazy(() => import('../Wishlist/Wishlist.jsx'));
 const Error404 = lazy(() => import('../Error404/Error404.jsx'));
 
 const RouteFallback = () => (
@@ -106,6 +107,14 @@ function App() {
               element={
                 <PrivateRoute>
                   <Library />
+                </PrivateRoute>
+              }
+            />
+            <Route
+              path="/wishlist"
+              element={
+                <PrivateRoute>
+                  <Wishlist />
                 </PrivateRoute>
               }
             />

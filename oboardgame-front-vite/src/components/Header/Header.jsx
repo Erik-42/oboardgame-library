@@ -48,6 +48,7 @@ const Header = () => {
     { label: 'Accueil', icon: 'pi pi-home', path: '/' },
     { label: 'Catalogue', icon: 'pi pi-th-large', path: '/boardgames' },
     { label: 'Bibliothèque', icon: 'pi pi-book', path: '/library' },
+    { label: 'Wishlist', icon: 'pi pi-heart', path: '/wishlist' },
     { label: 'Prêts', icon: 'pi pi-users', path: '/prets' },
     { label: 'Aléatoire', icon: 'pi pi-replay', path: '/random' },
     { label: 'Rechercher', icon: 'pi pi-search', path: '/search' },

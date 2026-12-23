@@ -266,6 +266,51 @@ const libraryController = {
       return res.status(500).json({ message: "Erreur lors de la suppression du jeu." });
     }
   },
+
+  getWishlist: async (req, res) => {
+    try {
+      const userId = parseId(req.user.id);
+      if (!userId) return res.status(401).json({ message: "Utilisateur invalide." });
+
+      const { limit, offset } = parsePagination(req.query);
+
+      const [libraryResult] = await Promise.all([
+        UserLibrary.findAndCountAll({
+          where: { user_id: userId, status: "souhaité" },
+          include: [{ model: Boardgame, as: "boardgame" }],
+          order: [[{ model: Boardgame, as: "boardgame" }, "name", "ASC"]],
+          limit,
+          offset,
+        }),
+      ]);
+
+      const libraryEntries = libraryResult.rows;
+      const data = libraryEntries.map((entry) => {
+        const plain = entry.toJSON();
+        return {
+          ...plain,
+          status: plain.status || 'souhaité',
+        };
+      });
+
+      res.set({
+        "Content-Range": `wishlist ${offset + 1}-${Math.min(offset + limit, libraryResult.count)}/${libraryResult.count}`,
+        "X-Total-Count": String(libraryResult.count),
+      });
+      return res.status(200).json({
+        message: "Wishlist récupérée avec succès",
+        data,
+        pagination: {
+          limit,
+          offset,
+          total: libraryResult.count,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Erreur lors de la récupération de la wishlist." });
+    }
+  },
 };
 
 module.exports = libraryController;

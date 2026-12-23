@@ -1,6 +1,7 @@
 import { createReducer } from '@reduxjs/toolkit';
 import {
   fetchLibrary,
+  fetchWishlist,
   addGameToLibrary,
   updateGameInLibrary,
   removeGameFromLibrary,
@@ -9,6 +10,7 @@ import { logoutUser, deleteAccountUser, sessionExpired } from '../actions/user_a
 
 const initialState = {
   games: [],
+  wishlist: [],
   loading: false,
   error: null,
 };
@@ -24,6 +26,19 @@ const libraryReducer = createReducer(initialState, (builder) => {
       const gamesData = action.payload?.data || [];
       state.games = Array.isArray(gamesData) ? gamesData : [];
       state.error = null;
+    })
+    .addCase(fetchWishlist.fulfilled, (state, action) => {
+      state.loading = false;
+      const wishlistData = action.payload?.data || [];
+      state.wishlist = Array.isArray(wishlistData) ? wishlistData : [];
+      state.error = null;
+    })
+    .addCase(fetchWishlist.rejected, (state, action) => {
+      state.loading = false;
+      state.error =
+        action.payload?.message ||
+        action.error?.message ||
+        'Impossible de charger la wishlist.';
     })
     .addCase(fetchLibrary.rejected, (state, action) => {
       state.loading = false;

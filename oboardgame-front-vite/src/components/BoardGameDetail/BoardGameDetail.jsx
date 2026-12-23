@@ -44,6 +44,7 @@ const BoardGameDetail = () => {
   const [feedback, setFeedback] = useState(null);
   const [statusDraft, setStatusDraft] = useState('possédé');
   const [borrowerDraft, setBorrowerDraft] = useState('');
+  const [wishing, setWishing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +146,37 @@ const BoardGameDetail = () => {
       });
     } finally {
       setAdding(false);
+    }
+  };
+
+  const handleAddToWishlist = async () => {
+    if (!logged) {
+      navigate('/login', {
+        state: {
+          from: {
+            pathname: game?.id
+              ? `/boardgames/${game.id}`
+              : `/boardgames/bgg/${game?.bgg_id}`,
+          },
+        },
+      });
+      return;
+    }
+    setWishing(true);
+    setFeedback(null);
+    try {
+      await api.addGameToLibrary({ ...game, status: 'souhaité' });
+      setFeedback({ severity: 'success', text: 'Ajouté à votre wishlist.' });
+      await dispatch(fetchLibrary());
+    } catch (err) {
+      setFeedback({
+        severity: 'error',
+        text:
+          err.response?.data?.message ||
+          "Impossible d'ajouter ce jeu à la wishlist.",
+      });
+    } finally {
+      setWishing(false);
     }
   };
 
@@ -275,7 +307,9 @@ const BoardGameDetail = () => {
         logged={logged}
         inLibrary={Boolean(libraryEntry)}
         adding={adding}
+        wishing={wishing}
         onAdd={handleAdd}
+        onAddToWishlist={handleAddToWishlist}
         onBack={() => navigate(-1)}
         bggUrl={game.bgg_url}
       />

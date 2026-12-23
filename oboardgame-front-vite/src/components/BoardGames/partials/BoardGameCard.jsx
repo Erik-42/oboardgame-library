@@ -11,6 +11,7 @@ const BoardGameCard = ({ game, onAdded }) => {
   const navigate = useNavigate();
   const { logged } = useSelector((state) => state.user);
   const [adding, setAdding] = useState(false);
+  const [wishing, setWishing] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const playersLabel = `${game.min_players ?? game.player_min ?? '?'}-${game.max_players ?? game.player_max ?? '?'} joueurs`;
@@ -40,6 +41,26 @@ const BoardGameCard = ({ game, onAdded }) => {
       setFeedback({ severity: 'error', text: message });
     } finally {
       setAdding(false);
+    }
+  };
+
+  const handleAddToWishlist = async () => {
+    if (!logged) {
+      navigate('/login', { state: { from: { pathname: '/boardgames' } } });
+      return;
+    }
+    setWishing(true);
+    setFeedback(null);
+    try {
+      await api.addGameToLibrary({ ...game, status: 'souhaité' });
+      setFeedback({ severity: 'success', text: 'Ajouté à votre wishlist' });
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        "Impossible d'ajouter ce jeu à la wishlist";
+      setFeedback({ severity: 'error', text: message });
+    } finally {
+      setWishing(false);
     }
   };
 
@@ -100,6 +121,13 @@ const BoardGameCard = ({ game, onAdded }) => {
           className="p-button-sm p-button-success"
           loading={adding}
           onClick={handleAdd}
+        />
+        <Button
+          label={logged ? 'Wishlist' : 'Se connecter'}
+          icon={logged ? 'pi pi-heart' : 'pi pi-sign-in'}
+          className="p-button-sm p-button-help"
+          loading={wishing}
+          onClick={handleAddToWishlist}
         />
       </div>
     </article>

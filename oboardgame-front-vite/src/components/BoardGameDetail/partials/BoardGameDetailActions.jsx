@@ -7,7 +7,9 @@ const BoardGameDetailActions = ({
   logged = false,
   inLibrary = false,
   adding = false,
+  wishing = false,
   onAdd,
+  onAddToWishlist,
   onBack,
   bggUrl = null,
 }) => (
@@ -32,14 +34,24 @@ const BoardGameDetailActions = ({
         </a>
       )}
       {logged && !inLibrary && (
-        <Button
-          type="button"
-          label="Ajouter"
-          icon="pi pi-plus"
-          className="p-button-success"
-          loading={adding}
-          onClick={onAdd}
-        />
+        <>
+          <Button
+            type="button"
+            label="Ajouter"
+            icon="pi pi-plus"
+            className="p-button-success"
+            loading={adding}
+            onClick={onAdd}
+          />
+          <Button
+            type="button"
+            label="Wishlist"
+            icon="pi pi-heart"
+            className="p-button-help"
+            loading={wishing}
+            onClick={onAddToWishlist}
+          />
+        </>
       )}
       {logged && inLibrary && (
         <span className="boardgame-detail-actions__owned">
@@ -64,7 +76,9 @@ BoardGameDetailActions.propTypes = {
   logged: PropTypes.bool,
   inLibrary: PropTypes.bool,
   adding: PropTypes.bool,
+  wishing: PropTypes.bool,
   onAdd: PropTypes.func.isRequired,
+  onAddToWishlist: PropTypes.func,
   onBack: PropTypes.func.isRequired,
   bggUrl: PropTypes.string,
 };
