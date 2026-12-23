@@ -118,15 +118,24 @@ const importByBggId = async (bggId) => {
 
   return Boardgame.create({
     name: mapped.name.slice(0, 100),
+    source: "bgg",
+    external_id: String(mapped.bgg_id),
+    external_url: mapped.bgg_url || null,
     player_min: mapped.player_min,
     player_max: mapped.player_max,
+    min_players: mapped.player_min,
+    max_players: mapped.player_max,
     time: mapped.time,
     age: mapped.age,
+    yearpublished: mapped.yearpublished || null,
     type: mapped.type,
     bgg_id: mapped.bgg_id,
-    description: mapped.description_full || mapped.description || null,
+    description: mapped.description || null,
+    description_full: mapped.description_full || null,
     image: mapped.image || null,
     thumbnail: mapped.thumbnail || null,
+    categories: mapped.categories || [],
+    mechanics: mapped.mechanics || [],
   });
 };
 

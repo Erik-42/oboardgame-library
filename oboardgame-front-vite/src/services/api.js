@@ -76,16 +76,22 @@ export const mapBoardgameForUi = (boardgame = {}) => {
     description:
       boardgame.description ||
       (boardgame.type ? `Type : ${boardgame.type} · Âge ${boardgame.age || '?'}+` : ''),
+    description_full: boardgame.description_full || boardgame.description || '',
     image: boardgame.image || boardgame.thumbnail || '',
     thumbnail: boardgame.thumbnail || boardgame.image || '',
     bgg_id: boardgame.bgg_id ?? null,
     source: boardgame.source || (boardgame.bgg_id && !boardgame.id ? 'bgg' : 'local'),
+    external_id: boardgame.external_id ?? null,
+    external_url: boardgame.external_url ?? null,
+    yearpublished: boardgame.yearpublished ?? null,
+    categories: boardgame.categories ?? [],
+    mechanics: boardgame.mechanics ?? [],
     bgg_url:
       boardgame.bgg_url ||
+      boardgame.external_url ||
       (boardgame.bgg_id
         ? `https://boardgamegeek.com/boardgame/${boardgame.bgg_id}`
         : null),
-    yearpublished: boardgame.yearpublished ?? null,
   };
 };
 
@@ -146,34 +152,54 @@ export const getLibrary = async () => {
 };
 
 export const addGameToLibrary = async (gameData) => {
-  const playerMin =
-    gameData.player_min ??
-    gameData.min_players ??
-    (gameData.players ? parseInt(String(gameData.players).split('-')[0], 10) : 1);
-  const playerMax =
-    gameData.player_max ??
-    gameData.max_players ??
-    (gameData.players
-      ? parseInt(String(gameData.players).split('-')[1] || String(gameData.players).split('-')[0], 10)
-      : playerMin);
+  let boardgameId = gameData.id;
 
-  const boardgamePayload = {
-    name: gameData.name,
-    player_min: playerMin,
-    player_max: playerMax,
-    time: parsePlaytimeMinutes(gameData.time ?? gameData.playtime),
-    age: parseInt(gameData.age, 10) || 8,
-    type: gameData.type || 'Plateau',
-    description: gameData.description || '',
-    image: gameData.image || '',
-    thumbnail: gameData.thumbnail || gameData.image || '',
-  };
+  // Si le jeu vient d'un catalogue externe (BGG) et n'est pas encore en base locale,
+  // on l'importe d'abord pour conserver toutes ses infos (description, catégories, etc.)
+  if (!boardgameId && gameData.bgg_id) {
+    const imported = await importBoardgameFromBgg(gameData.bgg_id);
+    boardgameId = imported.data?.data?.id;
+  }
 
-  // Find-or-create dans le catalogue local, puis ajout à la bibliothèque utilisateur
-  const gameResponse = await apiClient.post('/boardgame/create', boardgamePayload);
-  const boardgame =
-    gameResponse.data?.newBoardgame || gameResponse.data?.data || gameResponse.data;
-  const boardgameId = boardgame?.id;
+  if (!boardgameId) {
+    // Fallback : création locale minimale si aucun id ni bgg_id
+    const playerMin =
+      gameData.player_min ??
+      gameData.min_players ??
+      (gameData.players ? parseInt(String(gameData.players).split('-')[0], 10) : 1);
+    const playerMax =
+      gameData.player_max ??
+      gameData.max_players ??
+      (gameData.players
+        ? parseInt(String(gameData.players).split('-')[1] || String(gameData.players).split('-')[0], 10)
+        : playerMin);
+
+    const boardgamePayload = {
+      name: gameData.name,
+      player_min: playerMin,
+      player_max: playerMax,
+      min_players: gameData.min_players ?? gameData.player_min ?? playerMin,
+      max_players: gameData.max_players ?? gameData.player_max ?? playerMax,
+      time: parsePlaytimeMinutes(gameData.time ?? gameData.playtime),
+      age: parseInt(gameData.age, 10) || 8,
+      type: gameData.type || 'Plateau',
+      description: gameData.description || '',
+      description_full: gameData.description_full || gameData.description || '',
+      image: gameData.image || '',
+      thumbnail: gameData.thumbnail || gameData.image || '',
+      source: gameData.source || 'local',
+      external_id: gameData.external_id ?? null,
+      external_url: gameData.external_url ?? null,
+      yearpublished: gameData.yearpublished ?? null,
+      categories: gameData.categories ?? [],
+      mechanics: gameData.mechanics ?? [],
+    };
+
+    const gameResponse = await apiClient.post('/boardgame/create', boardgamePayload);
+    const boardgame =
+      gameResponse.data?.newBoardgame || gameResponse.data?.data || gameResponse.data;
+    boardgameId = boardgame?.id;
+  }
 
   if (!boardgameId) {
     throw new Error("Impossible de récupérer l'identifiant du jeu");
