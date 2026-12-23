@@ -5,6 +5,7 @@ import {
   logoutUser,
   checkAuth,
   deleteAccountUser,
+  sessionExpired,
 } from '../actions/user_actions';
 
 const initialState = {
@@ -51,6 +52,13 @@ const userReducer = createReducer(initialState, (builder) => {
       state.loading = false;
       state.message = 'Déconnexion réussie.';
       state.error = null;
+    })
+    .addCase(sessionExpired, (state) => {
+      state.logged = false;
+      state.user = null;
+      state.loading = false;
+      state.message = null;
+      state.error = 'Votre session a expiré. Reconnectez-vous.';
     })
     .addCase(deleteAccountUser.fulfilled, (state, action) => {
       state.logged = false;

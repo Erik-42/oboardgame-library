@@ -12,14 +12,16 @@ const PasswordResetToken = db.define("passwordResetTokens", {
     },
     user_id: {
         type: DataTypes.INTEGER,
+        allowNull: false,
         references: {
             model: User,
             key:'id'
         },
     },
     token: {
-        type: DataTypes.STRING,
-        allowNull :false,
+        type: DataTypes.STRING(64),
+        allowNull: false,
+        unique: true,
     },
     expiration: {
         type: DataTypes.DATE,

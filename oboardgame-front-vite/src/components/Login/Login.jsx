@@ -15,6 +15,7 @@ const Login = ({ redirectTo = '/' }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
+  const registrationSucceeded = new URLSearchParams(location.search).get('registered') === 'true';
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -29,6 +30,11 @@ const Login = ({ redirectTo = '/' }) => {
 
   return (
     <div className="login">
+      {registrationSucceeded && (
+        <p className="login__success" role="status">
+          Inscription réussie. Vous pouvez maintenant vous connecter.
+        </p>
+      )}
       <div className="login__grid">
         <WelcomeCard className="login__card" />
         <LoginFormCard

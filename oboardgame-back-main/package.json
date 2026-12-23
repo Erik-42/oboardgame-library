@@ -5,37 +5,40 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "resetDB": "psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/create_table.sql && psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/seeding.sql",
-    "migrate:bgg": "psql -h localhost -p 5433 -U oboardgame -d oboardgame -f data/migrate_bgg.sql",
-    "test": "jest --runInBand",
-    "test:watch": "jest --watch --runInBand",
+    "resetDB": "bash scripts/db.sh reset",
+    "migrate:bgg": "bash scripts/db.sh migrate_bgg",
+    "migrate:p0": "bash scripts/db.sh migrate_p0",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch --runInBand",
     "validate:phase1": "bash scripts/validate-phase1.sh"
   },
   "engines": {
-    "node": ">=20.19.0 || >=22.12.0"
+    "node": ">=24.9.0"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
-    "crypto-js": "^4.2.0",
     "dotenv": "^16.4.5",
-    "express": "^4.21.0",
-    "fast-xml-parser": "^5.10.1",
-    "jsonwebtoken": "^9.0.2",
-    "log4js": "^6.9.1",
-    "nodemailer": "^6.9.15",
+    "express": "^4.22.3",
+    "fast-xml-parser": "^5.12.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^11.1.0",
     "pg": "^8.11.5",
     "rate-limiter-flexible": "^5.0.3",
-    "sanitize-html": "^2.13.0",
-    "sequelize": "^6.37.3",
-    "uuid": "^10.0.0"
+    "sanitize-html": "^2.19.0",
+    "sequelize": "^6.37.8"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
+    "jest": "30.4.2",
     "nodemon": "^3.1.7"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "11.1.1"
+    }
   },
   "browser": {
     "cluster": false

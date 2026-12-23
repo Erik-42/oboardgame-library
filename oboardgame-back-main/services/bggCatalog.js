@@ -12,14 +12,28 @@ const SEARCH_CACHE_TTL = 10 * 60 * 1000;
 const THING_CACHE_TTL = 24 * 60 * 60 * 1000;
 
 const enrichWithLocalIds = async (games) => {
-  if (!game?.bgg_id) return game;
-  const local = await Boardgame.findOne({ where: { bgg_id: game.bgg_id } });
-  if (!local) return game;
-  return {
-    ...game,
-    id: local.id,
-    source: "local",
-  };
+  if (!games) return games;
+  const list = Array.isArray(games) ? games : [games];
+  const bggIds = [...new Set(
+    list
+      .map((game) => Number(game?.bgg_id))
+      .filter((id) => Number.isSafeInteger(id) && id > 0)
+  )];
+
+  if (!bggIds.length) return list;
+
+  const localGames = await Boardgame.findAll({
+    where: { bgg_id: bggIds },
+    attributes: ["id", "bgg_id"],
+  });
+  const localByBggId = new Map(
+    localGames.map((local) => [Number(local.bgg_id), local])
+  );
+
+  return list.map((game) => {
+    const local = localByBggId.get(Number(game?.bgg_id));
+    return local ? { ...game, id: local.id, source: "local" } : game;
+  });
 };
 
 const getThingsCached = async (ids) => {
@@ -81,12 +95,12 @@ const catalogueFromBgg = async (query = {}) => {
   }
 
   const filtered = mapped.filter((game) => applyClientFilters(game, query));
-  return Promise.all(filtered.map(enrichWithLocalIds));
+  return enrichWithLocalIds(filtered);
 };
 
 const importByBggId = async (bggId) => {
   const id = Number(bggId);
-  if (!id) {
+  if (!Number.isSafeInteger(id) || id <= 0) {
     const err = new Error("bgg_id invalide");
     err.code = "BGG_INVALID_ID";
     throw err;
@@ -118,6 +132,7 @@ const importByBggId = async (bggId) => {
 
 module.exports = {
   catalogueFromBgg,
+  enrichWithLocalIds,
   importByBggId,
   getThingsCached,
 };

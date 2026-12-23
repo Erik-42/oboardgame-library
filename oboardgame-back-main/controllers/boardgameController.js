@@ -1,6 +1,5 @@
 const { Sequelize } = require("../db/db");
 const { Boardgame } = require("../models/associations");
-const log4js = require("log4js");
 const {
   buildBoardgamePayload,
   validateBoardgamePayload,
@@ -10,12 +9,6 @@ const randomSelection = require("../services/randomSelection");
 const bggClient = require("../services/bggClient");
 const bggCatalog = require("../services/bggCatalog");
 
-log4js.configure({
-  appenders: { logger: { type: "file", filename: "logger.log" } },
-  categories: { default: { appenders: ["logger"], level: "debug" } },
-  disableClustering: true,
-});
-
 const readLocal = async (query) => {
   const where = buildBoardgameFilters(query || {});
   return Boardgame.findAll({
@@ -23,6 +16,11 @@ const readLocal = async (query) => {
     attributes: { exclude: ["createdAt", "updatedAt"] },
     order: [["name", "ASC"]],
   });
+};
+
+const parseId = (value) => {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
 const boardgameController = {
@@ -46,7 +44,7 @@ const boardgameController = {
           return res.status(200).json({
             message: "Success",
             source: "local-fallback",
-            warning: bggError.message,
+            warning: "Catalogue BoardGameGeek indisponible, catalogue local utilisé.",
             data: local,
           });
         }
@@ -60,7 +58,7 @@ const boardgameController = {
       });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: "Echec", error: error.message });
+      return res.status(500).json({ message: "Echec lors de la récupération du catalogue" });
     }
   },
 
@@ -87,7 +85,13 @@ const boardgameController = {
           : error.code === "BGG_UNAUTHORIZED" || error.code === "BGG_TOKEN_MISSING"
             ? 503
             : 500;
-      return res.status(status).json({ message: error.message });
+      const message =
+        status === 404
+          ? "Jeu introuvable ou identifiant BoardGameGeek invalide."
+          : status === 503
+            ? "BoardGameGeek n'est pas configuré ou indisponible."
+            : "Erreur lors de l'import BoardGameGeek.";
+      return res.status(status).json({ message });
     }
   },
 
@@ -124,7 +128,7 @@ const boardgameController = {
 
   readOne: async (req, res) => {
     try {
-      const id = parseInt(req.params.id, 10);
+      const id = parseId(req.params.id);
       if (!id) {
         return res.status(400).json({ message: "Identifiant invalide." });
       }
@@ -147,7 +151,7 @@ const boardgameController = {
 
   readOneByBggId: async (req, res) => {
     try {
-      const bggId = parseInt(req.params.bggId, 10);
+      const bggId = parseId(req.params.bggId);
       if (!bggId) {
         return res.status(400).json({ message: "Identifiant BGG invalide." });
       }
@@ -186,9 +190,11 @@ const boardgameController = {
   create: async (req, res) => {
     try {
       const payload = buildBoardgamePayload(req.body || {});
+      // L'identifiant BGG est uniquement défini par l'import BGG authentifié.
+      delete payload.bgg_id;
       const validation = validateBoardgamePayload(payload);
       if (!validation.ok) {
-        return res.status(401).json({ message: validation.message });
+        return res.status(400).json({ message: validation.message });
       }
 
       const boardgame = await Boardgame.findOne({
@@ -208,12 +214,6 @@ const boardgameController = {
       }
 
       const newBoardgame = await Boardgame.create(payload);
-      const currentUser = req.user?.pseudo || "inconnu";
-      const logger = log4js.getLogger();
-      logger.level = "debug";
-      logger.debug(
-        `L'utilisateur ${currentUser} à créé le jeu "${newBoardgame.dataValues.name}", dont l'id est ${newBoardgame.dataValues.id}`
-      );
 
       return res.status(201).json({
         message: `Jeu ${newBoardgame.dataValues.name} ajouté à la liste des jeux`,
@@ -223,40 +223,107 @@ const boardgameController = {
       });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ message: "Jeu non créé", error: error.message });
+      return res.status(500).json({ message: "Jeu non créé" });
     }
   },
 
   update: async (req, res) => {
     try {
-      const { ...fieldToUpdate } = req.body;
-      const boardgameId = parseInt(req.params.id, 10);
+      const boardgameId = parseId(req.params.id);
+      if (!boardgameId) {
+        return res.status(400).json({ message: "Identifiant invalide." });
+      }
+
+      const allowedFields = [
+        "name",
+        "player_min",
+        "player_max",
+        "min_players",
+        "max_players",
+        "time",
+        "playtime",
+        "age",
+        "type",
+        "description",
+        "image",
+        "thumbnail",
+        "bgg_id",
+      ];
+      const hasAllowedInput = allowedFields.some((field) =>
+        Object.prototype.hasOwnProperty.call(req.body || {}, field)
+      );
+      if (!hasAllowedInput) {
+        return res.status(400).json({ message: "Aucun champ modifiable fourni." });
+      }
+
       const boardgameToUpdate = await Boardgame.findByPk(boardgameId);
       if (!boardgameToUpdate) {
-        return res
-          .status(401)
-          .json({ message: "Pas de jeu existant avec cet identifiant" });
+        return res.status(404).json({ message: "Pas de jeu existant avec cet identifiant" });
       }
-      await boardgameToUpdate.update(fieldToUpdate);
-      return res
-        .status(201)
-        .json({ message: "Mise à jour du jeu effectuée", boardgameToUpdate });
+
+      const input = { ...(req.body || {}) };
+      if (
+        Object.prototype.hasOwnProperty.call(input, "min_players") &&
+        !Object.prototype.hasOwnProperty.call(input, "player_min")
+      ) {
+        input.player_min = input.min_players;
+      }
+      if (
+        Object.prototype.hasOwnProperty.call(input, "max_players") &&
+        !Object.prototype.hasOwnProperty.call(input, "player_max")
+      ) {
+        input.player_max = input.max_players;
+      }
+      if (
+        Object.prototype.hasOwnProperty.call(input, "playtime") &&
+        !Object.prototype.hasOwnProperty.call(input, "time")
+      ) {
+        input.time = input.playtime;
+      }
+
+      const payload = buildBoardgamePayload({
+        ...boardgameToUpdate.toJSON(),
+        ...input,
+      });
+      const validation = validateBoardgamePayload(payload);
+      if (!validation.ok) {
+        return res.status(400).json({ message: validation.message });
+      }
+
+      await boardgameToUpdate.update(payload);
+      return res.status(200).json({
+        message: "Mise à jour du jeu effectuée",
+        boardgameToUpdate,
+        data: boardgameToUpdate,
+      });
     } catch (error) {
       console.error(error);
-      return res.status(401).json({ message: "Echec de la mise à jour" });
+      if (error.name === "SequelizeUniqueConstraintError") {
+        return res.status(409).json({ message: "Ce jeu ou cet identifiant BGG existe déjà." });
+      }
+      return res.status(500).json({ message: "Echec de la mise à jour" });
     }
   },
 
   delete: async (req, res) => {
-    const boardgameId = parseInt(req.params.id, 10);
-    const boardgameToDelete = await Boardgame.findByPk(boardgameId);
-    if (!boardgameToDelete) {
-      return res.status(401).json({ message: "Jeu non existant" });
+    try {
+      const boardgameId = parseId(req.params.id);
+      if (!boardgameId) {
+        return res.status(400).json({ message: "Identifiant invalide." });
+      }
+
+      const boardgameToDelete = await Boardgame.findByPk(boardgameId);
+      if (!boardgameToDelete) {
+        return res.status(404).json({ message: "Jeu non existant" });
+      }
+      await boardgameToDelete.destroy();
+      return res.status(200).json({
+        message: `Jeu ${boardgameToDelete.dataValues.name} supprimé`,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Echec de la suppression du jeu" });
     }
-    await boardgameToDelete.destroy();
-    res
-      .status(201)
-      .json({ message: `Jeu ${boardgameToDelete.dataValues.name} supprimé` });
   },
 };
 

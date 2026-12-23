@@ -27,6 +27,17 @@ const User = db.define(
             type: DataTypes.BOOLEAN,
             defaultValue: false
         },
+        role: {
+            type: DataTypes.STRING(20),
+            allowNull: false,
+            defaultValue: "user",
+            validate: { isIn: [["user", "admin"]] },
+        },
+        token_version: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
+        },
         created_at: {
             field: "created_at",
             type: DataTypes.DATE,

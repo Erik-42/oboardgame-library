@@ -6,12 +6,12 @@ import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
 import { Message } from 'primereact/message';
 import './LoanForm.css';
-
-const toDateOrNull = (value) => {
-  if (!value) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
+import {
+  formatDateInput,
+  isReturnBeforeLoan,
+  startOfLocalDay,
+  toDateOrNull,
+} from '../loanUtils';
 
 const LoanForm = ({
   mode = 'create',
@@ -59,13 +59,17 @@ const LoanForm = ({
       setError("Indiquez le nom de l'emprunteur.");
       return;
     }
+    if (isReturnBeforeLoan(returnAt, borrowedAt)) {
+      setError('La date de retour ne peut pas précéder la date du prêt.');
+      return;
+    }
 
     try {
       await onSubmit({
         id: mode === 'edit' ? initialLoan.id : libraryEntryId,
         borrower_name: borrowerName.trim(),
-        borrowed_at: borrowedAt ? borrowedAt.toISOString() : new Date().toISOString(),
-        return_at: returnAt ? returnAt.toISOString() : null,
+        borrowed_at: formatDateInput(borrowedAt) || formatDateInput(new Date()),
+        return_at: formatDateInput(returnAt),
       });
     } catch (err) {
       setError(
@@ -157,7 +161,7 @@ const LoanForm = ({
             showIcon
             className="w-full"
             disabled={loading}
-            minDate={borrowedAt || undefined}
+            minDate={startOfLocalDay(borrowedAt) || undefined}
             placeholder="Optionnel"
           />
         </div>

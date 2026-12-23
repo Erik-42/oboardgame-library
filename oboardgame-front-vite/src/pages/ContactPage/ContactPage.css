@@ -94,4 +94,7 @@
   color: var(--color-primary);
   font-family: var(--font-family-secondary);
   letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  display: inline-block;
 }

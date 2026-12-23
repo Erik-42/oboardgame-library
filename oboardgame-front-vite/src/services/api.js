@@ -1,6 +1,11 @@
 import axios from 'axios';
 
-const apiClient = axios.create({
+export const AUTH_EXPIRED_EVENT = 'oboardgame:auth-expired';
+
+const getStorage = () =>
+  typeof window !== 'undefined' ? window.localStorage : null;
+
+export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   withCredentials: true,
   headers: {
@@ -12,11 +17,12 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      const path = window.location.pathname;
+      const path = typeof window !== 'undefined' ? window.location.pathname : '';
       const isAuthPage = path === '/login' || path === '/register';
-      if (!isAuthPage) {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
+      if (!isAuthPage && typeof window !== 'undefined') {
+        getStorage()?.removeItem('user');
+        getStorage()?.removeItem('token');
+        window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
       }
     }
     return Promise.reject(error);
@@ -35,8 +41,10 @@ const STATUS_TO_API = {
   joué: 'joué',
 };
 
-export const toApiStatus = (status) =>
-  STATUS_TO_API[status] || STATUS_TO_API[String(status || '').toLowerCase()] || 'possédé';
+export const toApiStatus = (status) => {
+  if (status == null || status === '') return 'possédé';
+  return STATUS_TO_API[status] || STATUS_TO_API[String(status).toLowerCase()] || status;
+};
 
 /** Parse UI playtime strings into minutes for the API. */
 export const parsePlaytimeMinutes = (playtime) => {
@@ -96,9 +104,9 @@ export const mapLibraryEntryForUi = (entry) => {
 export const login = async (credentials) => {
   const response = await apiClient.post('/login', credentials);
   if (response.data?.user) {
-    localStorage.setItem('user', JSON.stringify(response.data.user));
+    getStorage()?.setItem('user', JSON.stringify(response.data.user));
   }
-  localStorage.removeItem('token');
+  getStorage()?.removeItem('token');
   return response;
 };
 
@@ -106,8 +114,8 @@ export const logout = async () => {
   try {
     return await apiClient.post('/logout');
   } finally {
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
+    getStorage()?.removeItem('user');
+    getStorage()?.removeItem('token');
   }
 };
 
@@ -156,6 +164,9 @@ export const addGameToLibrary = async (gameData) => {
     time: parsePlaytimeMinutes(gameData.time ?? gameData.playtime),
     age: parseInt(gameData.age, 10) || 8,
     type: gameData.type || 'Plateau',
+    description: gameData.description || '',
+    image: gameData.image || '',
+    thumbnail: gameData.thumbnail || gameData.image || '',
   };
 
   // Find-or-create dans le catalogue local, puis ajout à la bibliothèque utilisateur
@@ -173,6 +184,8 @@ export const addGameToLibrary = async (gameData) => {
       boardgame_id: boardgameId,
       status: toApiStatus(gameData.status || 'possédé'),
       borrower_name: gameData.borrower_name || undefined,
+      borrowed_at: gameData.borrowed_at || undefined,
+      return_at: gameData.return_at ?? null,
     });
 
     return {
@@ -203,7 +216,9 @@ export const updateGameStatus = async (id, status, loan = {}) => {
   if (toApiStatus(status) === 'emprunté') {
     if (loan.borrower_name != null) payload.borrower_name = loan.borrower_name;
     if (loan.borrowed_at != null) payload.borrowed_at = loan.borrowed_at;
-    if (loan.return_at != null) payload.return_at = loan.return_at;
+    if (Object.prototype.hasOwnProperty.call(loan, 'return_at')) {
+      payload.return_at = loan.return_at;
+    }
   }
   const response = await apiClient.put(`/library/${id}`, payload);
   return {

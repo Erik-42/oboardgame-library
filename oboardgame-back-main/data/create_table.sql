@@ -17,6 +17,8 @@ CREATE TABLE "user" (
     email VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(100) NOT NULL,
     "check" BOOLEAN DEFAULT false,
+    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    token_version INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE
 );
@@ -69,8 +71,8 @@ CREATE TABLE "passwordResetTokens" (
     id SERIAL PRIMARY KEY NOT NULL,
     user_id INT NOT NULL,
     FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE,
-    token VARCHAR(150) NOT NULL,
-    expiration TIMESTAMP NOT NULL
+    token VARCHAR(64) NOT NULL UNIQUE,
+    expiration TIMESTAMP WITH TIME ZONE NOT NULL
 );
 
 COMMIT;

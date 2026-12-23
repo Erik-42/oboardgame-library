@@ -21,6 +21,11 @@ import { InputSwitch } from 'primereact/inputswitch';
 import { Slider } from 'primereact/slider';
 import { InputTextarea } from 'primereact/inputtextarea';
 import * as api from '../../services/api';
+import {
+  getPlaytimeMinutes,
+  matchesPlayerFilter,
+  matchesPlaytimeFilter,
+} from './libraryUtils';
 import './Library.css';
 
 const Library = () => {
@@ -96,10 +101,17 @@ const Library = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [actionFeedback, setActionFeedback] = useState(null);
 
   useEffect(() => {
     dispatch(fetchLibrary());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!actionFeedback) return undefined;
+    const timeout = setTimeout(() => setActionFeedback(null), 5000);
+    return () => clearTimeout(timeout);
+  }, [actionFeedback]);
   
   // Normalise une entrée library API → forme UI
   const normalizeGame = (game) => {
@@ -132,7 +144,7 @@ const Library = () => {
       ...game,
       boardgame: {
         ...rawBoardgame,
-        id: rawBoardgame.id || game.boardgame_id || game.id,
+        id: rawBoardgame.id || game.boardgame_id || null,
         name: rawBoardgame.name || 'Jeu inconnu',
         description:
           rawBoardgame.description ||
@@ -169,13 +181,19 @@ const Library = () => {
         game.boardgame.name.toLowerCase().includes(filters.searchQuery.toLowerCase()) ||
         (game.boardgame.description && game.boardgame.description.toLowerCase().includes(filters.searchQuery.toLowerCase()));
       
-      // Filtre par nombre de joueurs
-      const matchesPlayers = filters.players.length === 0 || 
-        filters.players.includes(game.boardgame.players);
+      // Filtre par nombre de joueurs : les plages doivent se chevaucher.
+      const matchesPlayers = matchesPlayerFilter(
+        game.boardgame,
+        filters.players,
+        playerOptions
+      );
       
-      // Filtre par temps de jeu
-      const matchesPlaytime = filters.playtime.length === 0 || 
-        filters.playtime.includes(game.boardgame.playtime);
+      // Filtre par temps de jeu : comparaison en minutes, pas en libellés.
+      const matchesPlaytime = matchesPlaytimeFilter(
+        game.boardgame,
+        filters.playtime,
+        playtimeOptions
+      );
       
       // Filtre par disponibilité
       const matchesAvailability = !filters.availableOnly || game.available;
@@ -196,12 +214,14 @@ const Library = () => {
       if (field === 'name') {
         return a.boardgame.name.localeCompare(b.boardgame.name) * modifier;
       } else if (field === 'playtime') {
-        return (a.boardgame.playtime > b.boardgame.playtime ? 1 : -1) * modifier;
+        const timeA = getPlaytimeMinutes(a.boardgame.time ?? a.boardgame.playtime);
+        const timeB = getPlaytimeMinutes(b.boardgame.time ?? b.boardgame.playtime);
+        return (timeA - timeB) * modifier;
       } else if (field === 'players') {
         return (a.boardgame.max_players - b.boardgame.max_players) * modifier;
       } else if (field === 'rating') {
-        const ratingA = Number.isFinite(Number(a.rating)) ? Number(a.rating) : -1;
-        const ratingB = Number.isFinite(Number(b.rating)) ? Number(b.rating) : -1;
+        const ratingA = a.rating != null && Number.isFinite(Number(a.rating)) ? Number(a.rating) : -1;
+        const ratingB = b.rating != null && Number.isFinite(Number(b.rating)) ? Number(b.rating) : -1;
         return (ratingA - ratingB) * modifier;
       }
       return 0;
@@ -251,21 +271,11 @@ const Library = () => {
     setSubmitError(null);
   };
 
-  const openEditDialog = async (entry) => {
+  const openEditDialog = (entry) => {
     const game = entry?.boardgame || entry || {};
     setEditingGame(entry?.id || null);
-    let rating = 5;
-    let comment = '';
-    try {
-      const boardgameId = game.id || entry?.boardgame_id;
-      if (boardgameId) {
-        const { data } = await api.getNoteForGame(boardgameId);
-        rating = data?.data?.rating ?? 5;
-        comment = data?.data?.comment || '';
-      }
-    } catch {
-      // pas de note existante
-    }
+    const rating = entry?.rating ?? 5;
+    const comment = entry?.comment || '';
     setGameForm({
       name: game.name || '',
       description: game.description || '',
@@ -288,6 +298,20 @@ const Library = () => {
     e.preventDefault();
     e.stopPropagation();
     setSubmitError(null);
+
+    if (gameForm.status === 'emprunté' && !gameForm.borrower_name.trim()) {
+      setSubmitError("Indiquez le nom de l'emprunteur.");
+      return;
+    }
+    if (gameForm.status === 'emprunté' && gameForm.borrower_name.trim().length > 100) {
+      setSubmitError("Le nom de l'emprunteur ne doit pas dépasser 100 caractères.");
+      return;
+    }
+    if (editingGame && (!Number.isInteger(Number(gameForm.rating)) || Number(gameForm.rating) < 1 || Number(gameForm.rating) > 10)) {
+      setSubmitError('La note doit être un entier entre 1 et 10.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -363,12 +387,15 @@ const Library = () => {
       rejectLabel: 'Annuler',
       acceptClassName: 'p-button-danger',
       accept: async () => {
+        setActionFeedback(null);
         try {
-          await dispatch(removeGameFromLibrary(id));
-          dispatch(fetchLibrary());
-          // Afficher un message de succès (optionnel)
+          await dispatch(removeGameFromLibrary(id)).unwrap();
+          setActionFeedback({ severity: 'success', text: 'Jeu supprimé de la bibliothèque.' });
         } catch (error) {
-          console.error('Erreur lors de la suppression :', error);
+          setActionFeedback({
+            severity: 'error',
+            text: error?.message || error?.payload?.message || 'Impossible de supprimer le jeu.',
+          });
         }
       },
       style: { width: '450px' },
@@ -459,7 +486,7 @@ const Library = () => {
           onChange={handleInputChange}
           required
           className="mb-3 w-full"
-          disabled={isSubmitting}
+          disabled={isSubmitting || Boolean(editingGame)}
         />
       </div>
       
@@ -474,7 +501,7 @@ const Library = () => {
               onChange={(e) => handleSelectChange(e, 'players')}
               placeholder="Sélectionnez..."
               className="mb-3 w-full"
-              disabled={isSubmitting}
+              disabled={isSubmitting || Boolean(editingGame)}
               appendTo="self"
             />
           </div>
@@ -490,7 +517,7 @@ const Library = () => {
               onChange={(e) => handleSelectChange(e, 'playtime')}
               placeholder="Sélectionnez..."
               className="mb-3 w-full"
-              disabled={isSubmitting}
+              disabled={isSubmitting || Boolean(editingGame)}
               appendTo="self"
             />
           </div>
@@ -555,6 +582,8 @@ const Library = () => {
             className="mb-3 w-full"
             disabled={isSubmitting}
             placeholder="Nom de la personne"
+            required
+            maxLength={100}
           />
         </div>
       )}
@@ -712,6 +741,14 @@ const Library = () => {
         />
       </div>
       
+      {actionFeedback && (
+        <Message
+          severity={actionFeedback.severity}
+          text={actionFeedback.text}
+          className="w-full mb-3"
+        />
+      )}
+
       {/* Panneau de filtres */}
       {renderFilters()}
       
@@ -736,7 +773,7 @@ const Library = () => {
       
       <Dialog
         visible={displayDialog}
-        header={editingGame ? 'Modifier le jeu' : 'Ajouter un nouveau jeu'}
+        header={editingGame ? 'Modifier le statut et la note' : 'Ajouter un nouveau jeu'}
         modal
         appendTo={document.body}
         baseZIndex={1200}
@@ -765,16 +802,34 @@ const Library = () => {
       {filteredGames.length === 0 ? (
         <div className="text-center p-4">
           <i className="pi pi-inbox" style={{ fontSize: '3rem', color: 'var(--primary-color)' }} />
-          <h3>Votre bibliothèque est vide</h3>
+          <h3>{games.length === 0 ? 'Votre bibliothèque est vide' : 'Aucun jeu ne correspond aux filtres'}</h3>
           <p style={{ color: 'var(--color-text-secondary)' }}>
-            Ajoutez des jeux pour commencer
+            {games.length === 0
+              ? 'Ajoutez des jeux pour commencer'
+              : 'Modifiez ou réinitialisez les filtres pour afficher votre collection.'}
           </p>
-          <Button
-            label="Ajouter un jeu"
-            icon="pi pi-plus"
-            className="p-button-success mt-3"
-            onClick={openNewGameDialog}
-          />
+          {games.length === 0 ? (
+            <Button
+              label="Ajouter un jeu"
+              icon="pi pi-plus"
+              className="p-button-success mt-3"
+              onClick={openNewGameDialog}
+            />
+          ) : (
+            <Button
+              label="Réinitialiser les filtres"
+              icon="pi pi-filter-slash"
+              className="p-button-outlined mt-3"
+              onClick={() => setFilters({
+                searchQuery: '',
+                players: [],
+                playtime: [],
+                availableOnly: false,
+                minRating: 0,
+                sortBy: 'name-asc'
+              })}
+            />
+          )}
         </div>
       ) : (
         <div className="grid">
@@ -791,6 +846,7 @@ const Library = () => {
                 <div className="flex justify-content-center gap-2 mt-2">
                   <Button
                     icon="pi pi-pencil"
+                    aria-label={`Modifier ${game.name || 'ce jeu'}`}
                     className="p-button-rounded p-button-text"
                     tooltip="Modifier"
                     tooltipOptions={{ position: 'top' }}
@@ -798,6 +854,7 @@ const Library = () => {
                   />
                   <Button
                     icon="pi pi-trash"
+                    aria-label={`Supprimer ${game.name || 'ce jeu'}`}
                     className="p-button-rounded p-button-text p-button-danger"
                     tooltip="Supprimer"
                     tooltipOptions={{ position: 'top' }}

@@ -59,6 +59,12 @@ const UserLibrary = db.define(
         createdAt: "created_at",
         updatedAt: "updated_at",
         freezeTableName: true,
+        indexes: [
+            {
+                unique: true,
+                fields: ["user_id", "boardgame_id"],
+            },
+        ],
     }
 );
 

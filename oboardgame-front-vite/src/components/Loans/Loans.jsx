@@ -48,14 +48,20 @@ const Loans = () => {
     [games]
   );
 
+  const allActiveLoans = useMemo(
+    () =>
+      (games || [])
+        .filter((entry) => entry.status === 'emprunté')
+        .map((entry) => ({
+          ...entry,
+          isOverdue: isOverdueLoan(entry),
+        })),
+    [games]
+  );
+
   const activeLoans = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return (games || [])
-      .filter((entry) => entry.status === 'emprunté')
-      .map((entry) => ({
-        ...entry,
-        isOverdue: isOverdueLoan(entry),
-      }))
+    return allActiveLoans
       .filter((entry) => {
         if (!query) return true;
         const name = entry.boardgame?.name?.toLowerCase() || '';
@@ -68,11 +74,11 @@ const Loans = () => {
         const dateB = b.return_at ? new Date(b.return_at).getTime() : Infinity;
         return dateA - dateB;
       });
-  }, [games, search]);
+  }, [allActiveLoans, search]);
 
   const overdueCount = useMemo(
-    () => activeLoans.filter((loan) => loan.isOverdue).length,
-    [activeLoans]
+    () => allActiveLoans.filter((loan) => loan.isOverdue).length,
+    [allActiveLoans]
   );
 
   const openCreate = () => {
@@ -182,7 +188,7 @@ const Loans = () => {
       </header>
 
       <LoansSummary
-        active={activeLoans.length}
+        active={allActiveLoans.length}
         overdue={overdueCount}
         available={availableGames.length}
       />

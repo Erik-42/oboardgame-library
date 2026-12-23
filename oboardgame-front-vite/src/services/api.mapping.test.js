@@ -10,6 +10,7 @@ describe('api mapping helpers', () => {
     expect(toApiStatus('owned')).toBe('possédé');
     expect(toApiStatus('souhaité')).toBe('souhaité');
     expect(toApiStatus(undefined)).toBe('possédé');
+    expect(toApiStatus('statut-inconnu')).toBe('statut-inconnu');
   });
 
   test('parsePlaytimeMinutes lit les libellés UI', () => {

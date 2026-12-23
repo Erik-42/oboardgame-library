@@ -4,6 +4,15 @@
   margin: 0 auto;
 }
 
+.login__success {
+  margin: 0 0 var(--spacing-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-success, var(--primary-color));
+  background: var(--color-card);
+  border: 1px solid currentColor;
+  border-radius: var(--border-radius);
+}
+
 .login__grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -76,6 +85,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius);
   padding: var(--spacing-sm) var(--spacing-md);
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 @media (min-width: 768px) {

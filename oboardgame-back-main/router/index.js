@@ -6,50 +6,105 @@ const boardgameController = require("../controllers/boardgameController.js");
 const libraryController = require("../controllers/libraryController.js");
 const contactController = require("../controllers/contactController.js");
 const noteController = require("../controllers/noteController.js");
-const mockAuth = require("../middleware/mockAuth");
+const asyncHandler = require("../middleware/asyncHandler");
+const requireAdmin = require("../middleware/requireAdmin");
+const {
+  createLoginRateLimiter,
+  createLoginEmailRateLimiter,
+  createSensitiveRateLimiter,
+  createForgotEmailRateLimiter,
+  createRegisterEmailRateLimiter,
+} = require("../middleware/rateLimit");
 
-const auth =
-  process.env.USE_MOCK_AUTH === "true"
-    ? mockAuth
-    : authController.authorize;
+const auth = asyncHandler(authController.authorize);
+const loginRateLimiter = createLoginRateLimiter();
+const loginEmailRateLimiter = createLoginEmailRateLimiter();
+const registerRateLimiter = createSensitiveRateLimiter();
+const registerEmailRateLimiter = createRegisterEmailRateLimiter();
+const contactRateLimiter = createSensitiveRateLimiter();
+const forgotPasswordRateLimiter = createSensitiveRateLimiter();
+const forgotPasswordEmailRateLimiter = createForgotEmailRateLimiter();
+const resetPasswordRateLimiter = createSensitiveRateLimiter();
+const boardgameRateLimiter = createSensitiveRateLimiter();
+const libraryRateLimiter = createSensitiveRateLimiter();
 
-router.post("/login", authController.login);
-router.post("/logout", authController.logout);
+router.post(
+  "/login",
+  loginRateLimiter,
+  loginEmailRateLimiter,
+  asyncHandler(authController.login)
+);
+router.post("/logout", asyncHandler(authController.logout));
 
-router.get("/users", auth, userController.read);
-router.get("/user", userController.session);
-router.post("/registerUser", userController.create);
+router.get("/users", auth, requireAdmin, asyncHandler(userController.read));
+router.get("/user", asyncHandler(userController.session));
+router.post("/registerUser", registerRateLimiter, registerEmailRateLimiter, asyncHandler(userController.create));
 
-router.put("/updatePassword", auth, userController.updatePassword);
-router.delete("/deleteAccount", auth, userController.deleteAccount);
-router.put("/updatePassword/:token", userController.updatePasswordIfForgot);
-router.put("/validateAccount", auth, userController.validateAccount);
+router.put("/updatePassword", auth, asyncHandler(userController.updatePassword));
+router.delete("/deleteAccount", auth, asyncHandler(userController.deleteAccount));
+router.put(
+  "/updatePassword/:token",
+  resetPasswordRateLimiter,
+  asyncHandler(userController.updatePasswordIfForgot)
+);
 
 // BOARDGAME (lecture publique + import BGG)
-router.get("/boardgame/random", boardgameController.random);
-router.get("/boardgame/bgg/:bggId", boardgameController.readOneByBggId);
-router.get("/boardgame/:id", boardgameController.readOne);
-router.get("/boardgame", boardgameController.read);
-router.post("/boardgame/import", auth, boardgameController.importFromBgg);
-router.post("/boardgame/create", auth, boardgameController.create);
-router.put("/boardgame/update/:id", auth, boardgameController.update);
-router.delete("/boardgame/delete/:id", auth, boardgameController.delete);
+router.get("/boardgame/random", asyncHandler(boardgameController.random));
+router.get("/boardgame/bgg/:bggId", asyncHandler(boardgameController.readOneByBggId));
+router.get("/boardgame/:id", asyncHandler(boardgameController.readOne));
+router.get("/boardgame", asyncHandler(boardgameController.read));
+router.post("/boardgame/import", auth, boardgameRateLimiter, asyncHandler(boardgameController.importFromBgg));
+router.post("/boardgame/create", auth, boardgameRateLimiter, asyncHandler(boardgameController.create));
+router.put(
+  "/boardgame/update/:id",
+  auth,
+  requireAdmin,
+  boardgameRateLimiter,
+  asyncHandler(boardgameController.update)
+);
+router.delete(
+  "/boardgame/delete/:id",
+  auth,
+  requireAdmin,
+  boardgameRateLimiter,
+  asyncHandler(boardgameController.delete)
+);
 
 // LIBRARY
-router.get("/library", auth, libraryController.getLibrary);
-router.post("/library", auth, libraryController.addGameToLibrary);
-router.put("/library/:library_entry_id", auth, libraryController.updateGameStatus);
-router.patch("/library/:library_entry_id", auth, libraryController.updateGameStatus);
-router.delete("/library/:library_entry_id", auth, libraryController.removeGameFromLibrary);
+router.get("/library", auth, asyncHandler(libraryController.getLibrary));
+router.post("/library", auth, libraryRateLimiter, asyncHandler(libraryController.addGameToLibrary));
+router.put(
+  "/library/:library_entry_id",
+  auth,
+  libraryRateLimiter,
+  asyncHandler(libraryController.updateGameStatus)
+);
+router.patch(
+  "/library/:library_entry_id",
+  auth,
+  libraryRateLimiter,
+  asyncHandler(libraryController.updateGameStatus)
+);
+router.delete(
+  "/library/:library_entry_id",
+  auth,
+  libraryRateLimiter,
+  asyncHandler(libraryController.removeGameFromLibrary)
+);
 
 // NOTES
-router.get("/notes", auth, noteController.listForUser);
-router.get("/notes/:boardgameId", auth, noteController.getByBoardgame);
-router.put("/notes/:boardgameId", auth, noteController.upsert);
-router.delete("/notes/:boardgameId", auth, noteController.remove);
+router.get("/notes", auth, asyncHandler(noteController.listForUser));
+router.get("/notes/:boardgameId", auth, asyncHandler(noteController.getByBoardgame));
+router.put("/notes/:boardgameId", auth, asyncHandler(noteController.upsert));
+router.delete("/notes/:boardgameId", auth, asyncHandler(noteController.remove));
 
 // CONTACT
-router.post("/contact", contactController.sendContact);
-router.post("/forgotPassword", contactController.forgotPassword);
+router.post("/contact", contactRateLimiter, asyncHandler(contactController.sendContact));
+router.post(
+  "/forgotPassword",
+  forgotPasswordRateLimiter,
+  forgotPasswordEmailRateLimiter,
+  asyncHandler(contactController.forgotPassword)
+);
 
 module.exports = router;

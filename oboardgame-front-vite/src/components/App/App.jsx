@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ProgressSpinner } from 'primereact/progressspinner';
 import { ConfirmDialog } from 'primereact/confirmdialog';
-import { checkAuth } from '../../actions/user_actions';
+import { checkAuth, sessionExpired } from '../../actions/user_actions';
+import { AUTH_EXPIRED_EVENT } from '../../services/api';
 import Header from '../Header/Header.jsx';
 import 'primereact/resources/themes/lara-dark-amber/theme.css';
 import 'primereact/resources/primereact.min.css';
@@ -50,10 +51,25 @@ const PrivateRoute = ({ children }) => {
 
 function App() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
+
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      dispatch(sessionExpired());
+      navigate('/login', {
+        replace: true,
+        state: { from: location },
+      });
+    };
+
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired);
+  }, [dispatch, navigate, location]);
 
   return (
     <div className="app">

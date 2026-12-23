@@ -12,6 +12,7 @@ const toSafeUser = (user) => {
     check: raw.check,
   };
 
+  if (raw.role !== undefined) safe.role = raw.role;
   if (raw.created_at !== undefined) safe.created_at = raw.created_at;
   if (raw.updated_at !== undefined) safe.updated_at = raw.updated_at;
 

@@ -42,6 +42,12 @@ const Note = db.define(
     tableName: "note",
     createdAt: "created_at",
     updatedAt: "updated_at",
+    indexes: [
+      {
+        unique: true,
+        fields: ["user_id", "boardgame_id"],
+      },
+    ],
   }
 );
 

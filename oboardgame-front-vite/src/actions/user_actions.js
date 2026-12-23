@@ -1,5 +1,7 @@
-import { createAsyncThunk } from '@reduxjs/toolkit';
+import { createAsyncThunk, createAction } from '@reduxjs/toolkit';
 import * as api from '../services/api';
+
+export const sessionExpired = createAction('user/sessionExpired');
 
 export const loginUser = createAsyncThunk(
   'user/login',

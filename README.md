@@ -72,7 +72,7 @@ Le front écoute sur le port **3001**, l’API sur le port **8081**. Auth JWT (c
 
 ### Prérequis
 
-- **Node.js 20.19+** ou **22.12+** (requis par Vite 7 ; Node 18 ne démarre pas le front)
+- **Node.js 24 LTS** (minimum 24.9+ pour Jest et les modules ESM ; `.nvmrc` fourni)
 - npm
 - PostgreSQL (le script `resetDB` cible par défaut `localhost:5433`)
 
@@ -97,12 +97,16 @@ Puis :
 ```bash
 cd oboardgame-back-main
 cp .env.example .env
-# Renseigner PORT, PGPORT, PGDATABASE, PGUSER, PGPASSWORD, JWT_SECRET, NODE_ENV
+# Renseigner PGDATABASE, PGUSER, PGPASSWORD et un JWT_SECRET aléatoire.
 # Pour le catalogue BGG : créer une appli sur https://boardgamegeek.com/applications
 # puis renseigner BGG_TOKEN=... (Bearer) et BGG_ENABLED=true
-npm install
-npm run resetDB
-# Si la base existe déjà : npm run migrate:bgg
+npm ci
+# Développement uniquement : confirmation explicite requise ; détruit puis recrée les tables avec le seed de dev.
+# Le script refuse toujours NODE_ENV=production.
+ALLOW_DB_RESET=true npm run resetDB
+# Base existante : sauvegarder puis appliquer les migrations sans perdre les données.
+# npm run migrate:bgg
+# npm run migrate:p0
 npm run dev
 ```
 
@@ -115,16 +119,20 @@ Dans un second terminal :
 ```bash
 cd oboardgame-front-vite
 cp .env.example .env   # optionnel
-npm install
+npm ci
 npm run dev
 ```
 
 L’app est disponible sur [http://localhost:3001](http://localhost:3001).  
 Le proxy Vite redirige `/api` vers `http://localhost:8081`.
 
+En production, définir `VITE_API_BASE_URL` avec l’URL absolue de l’API, par exemple
+`https://api.oboardgame.basillecorp.dev/api`, sauf si un reverse proxy expose `/api`
+sur le même domaine que le frontend. Le build Vercel ne fournit pas ce proxy.
+
 Depuis la racine du repo : `npm run dev:back` et `npm run dev:front`, ou `npm test` pour les deux suites.
 
-> Astuce : si `node -v` affiche encore Node 18, utiliser nvm (`nvm use 20`) avant `npm run dev`.
+> Astuce : si `node -v` affiche une ancienne version, utiliser nvm (`nvm use`) avant `npm run dev`.
 
 ## Déploiement
 
@@ -136,7 +144,21 @@ npm run build
 npm run preview   # optionnel, pour prévisualiser le build
 ```
 
-Le backend se lance avec `node index.js` (ou un process manager) après configuration du `.env` et de PostgreSQL.
+Le backend se lance avec `node index.js` après configuration du `.env` et de PostgreSQL.
+Pour une base existante, sauvegarder puis appliquer `npm run migrate:p0` avant le redémarrage.
+Au démarrage, l’API vérifie les colonnes de session et refuse un schéma ancien.
+En production, `JWT_SECRET` (32 caractères minimum), `FRONT_URL`, `PGPASSWORD`, `EMAIL`,
+`MAILPASS` et `CONTACT_INBOX` sont obligatoires. Seules `FRONT_URL` et `CORS_ORIGINS`
+sont autorisées côté CORS. `COOKIE_SAME_SITE` vaut `strict` par défaut ; `none` est refusé
+tant qu’aucune protection CSRF n’est en place. Servir le front et l’API sur le même site,
+via un reverse proxy `/api` si nécessaire.
+
+Aucun compte admin n'est créé automatiquement en production. Après avoir créé un compte
+par le formulaire d'inscription, promouvez-le avec une requête SQL exécutée par un administrateur :
+
+```sql
+UPDATE "user" SET role = 'admin' WHERE email = 'adresse-du-compte@example.com';
+```
 
 ## Tests
 

@@ -184,8 +184,8 @@ const ContactPage = () => {
         </form>
 
         <div className="contact-page__meta">
-          <a className="contact-page__meta-link" href="mailto:contact@basillecorp.dev">
-            contact@basillecorp.dev
+          <a className="contact-page__meta-link" href="mailto:contact@oboardgame.basillecorp.dev">
+            contact@oboardgame.basillecorp.dev
           </a>
         </div>
       </div>

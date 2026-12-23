@@ -5,7 +5,7 @@ import {
   updateGameInLibrary,
   removeGameFromLibrary,
 } from '../actions/library_actions';
-import { logoutUser, deleteAccountUser } from '../actions/user_actions';
+import { logoutUser, deleteAccountUser, sessionExpired } from '../actions/user_actions';
 
 const initialState = {
   games: [],
@@ -30,7 +30,7 @@ const libraryReducer = createReducer(initialState, (builder) => {
       state.error =
         action.payload?.message ||
         action.error?.message ||
-        "Impossible de charger la bibliothèque.";
+        'Impossible de charger la bibliothèque.';
     })
     .addCase(addGameToLibrary.fulfilled, (state, action) => {
       const newGame = action.payload?.data;
@@ -68,12 +68,39 @@ const libraryReducer = createReducer(initialState, (builder) => {
       }
       state.error = null;
     })
+    .addCase(updateGameInLibrary.rejected, (state, action) => {
+      state.error =
+        action.payload?.message ||
+        action.error?.message ||
+        'Impossible de mettre à jour le jeu.';
+    })
+    .addCase(removeGameFromLibrary.pending, (state) => {
+      state.loading = true;
+      state.error = null;
+    })
+    .addCase(removeGameFromLibrary.fulfilled, (state, action) => {
+      state.loading = false;
+      state.games = state.games.filter((game) => game.id !== action.payload.id);
+      state.error = null;
+    })
+    .addCase(removeGameFromLibrary.rejected, (state, action) => {
+      state.loading = false;
+      state.error =
+        action.payload?.message ||
+        action.error?.message ||
+        'Impossible de supprimer le jeu.';
+    })
     .addCase(logoutUser.fulfilled, (state) => {
       state.games = [];
       state.loading = false;
       state.error = null;
     })
     .addCase(deleteAccountUser.fulfilled, (state) => {
+      state.games = [];
+      state.loading = false;
+      state.error = null;
+    })
+    .addCase(sessionExpired, (state) => {
       state.games = [];
       state.loading = false;
       state.error = null;
